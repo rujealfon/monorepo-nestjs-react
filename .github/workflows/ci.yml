@@ -45,3 +45,6 @@ jobs:
       - run: pnpm test
       - run: pnpm test:e2e
       - run: pnpm build
+      # Advisory for now: reports React issues without failing the check.
+      # Last, so a tool crash cannot skip the required checks above.
+      - run: pnpm react-doctor -- --blocking none
