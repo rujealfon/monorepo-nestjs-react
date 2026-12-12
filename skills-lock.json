@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "nestjs": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "7e8020077ee6b03a9e95b51084a480c1b6ba63b0a6b6f609d2c9773761c76cee",
+      "skillPath": "plugins/nestjs/skills/nestjs/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-auth": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "868f0cd3611dd8d6073e3b3e59fab1ad2c11cecab50c7eb864ea4c0ab383ce1f",
+      "skillPath": "plugins/nestjs/skills/nestjs-auth/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-data": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "56d73232e867fa67a60d668fb923569d9f9d6faaee4b060e1bcc6b1a90ce66df",
+      "skillPath": "plugins/nestjs/skills/nestjs-data/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-feature": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "8831f1049023a69412b23ed5680525f56855ceb911085d9790042e2dbd8e7e78",
+      "skillPath": "plugins/nestjs/skills/nestjs-feature/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-production": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "434ae7d6f3545cca3a8f5d6579e789d6a0b9c8000d5e43439cf08306103c6db6",
+      "skillPath": "plugins/nestjs/skills/nestjs-production/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "nestjs-testing": {
+      "commit": "5e70f0b0b142d79a3da6004b0e6fd09fb8c260d9",
+      "computedHash": "8fe4c16f00372cb49e98296db2eb029b473065a83492062e781004f9eccc17d5",
+      "skillPath": "plugins/nestjs/skills/nestjs-testing/SKILL.md",
+      "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-react-best-practices": {
+      "commit": "18e8440f8e9eebe072fe1617bf19af957e942a97",
+      "computedHash": "5b2570ca07db182833ba721f0f2c4482370a91a2d4b494050c3388fb8efe6a05",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel-labs/agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

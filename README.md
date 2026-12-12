@@ -5,7 +5,7 @@ pnpm workspace managed with [Turborepo](https://turborepo.com).
 | Path        | What                                       | Dev URL               |
 | ----------- | ------------------------------------------ | --------------------- |
 | `apps/api`  | NestJS API                                 | http://localhost:3000 |
-| `apps/web`  | React + Vite + TanStack Router             | http://localhost:5173 |
+| `apps/app`  | React + Vite + TanStack Router             | http://localhost:5173 |
 | `packages/` | Shared packages (none yet)                 |                       |
 
 ## Commands
