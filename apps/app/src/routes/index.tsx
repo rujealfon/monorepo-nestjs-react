@@ -1,14 +1,49 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { useQueryErrorResetBoundary } from '@tanstack/react-query'
+import { createFileRoute, useRouter } from '@tanstack/react-router'
+import type { ErrorComponentProps } from '@tanstack/react-router'
+import { useEffect } from 'react'
 
-export const Route = createFileRoute('/')({ component: Home })
+import { Button } from '#/components/ui/button'
+import { Greeting, greetingQueryOptions } from '#/features/greeting'
 
-function Home() {
+export const Route = createFileRoute('/')({
+  loader: ({ context: { queryClient } }) =>
+    queryClient.ensureQueryData(greetingQueryOptions),
+  component: HomePage,
+  errorComponent: HomeError,
+})
+
+function HomePage() {
   return (
-    <div className="p-8">
+    <main className="p-8">
       <h1 className="text-4xl font-bold">Welcome</h1>
-      <p className="mt-4 text-lg">
-        Edit <code>src/routes/index.tsx</code> to get started.
+      <Greeting />
+    </main>
+  )
+}
+
+function HomeError({ error }: ErrorComponentProps) {
+  const router = useRouter()
+  const queryErrorResetBoundary = useQueryErrorResetBoundary()
+
+  useEffect(() => {
+    queryErrorResetBoundary.reset()
+  }, [queryErrorResetBoundary])
+
+  return (
+    <main className="p-8">
+      <h1 className="text-2xl font-bold">Something went wrong</h1>
+      <p className="mt-2 text-red-600">
+        {error instanceof Error ? error.message : String(error)}
       </p>
-    </div>
+      <Button
+        className="mt-4"
+        onClick={() => {
+          void router.invalidate()
+        }}
+      >
+        Try again
+      </Button>
+    </main>
   )
 }
