@@ -1,0 +1,13 @@
+{
+  "apps/app/**/*.{js,jsx,ts,tsx}": [
+    "oxlint --fix --no-error-on-unmatched-pattern",
+    "oxfmt --no-error-on-unmatched-pattern"
+  ],
+  "apps/api/**/*.{js,ts}": [
+    "oxlint --fix --no-error-on-unmatched-pattern",
+    "oxfmt --no-error-on-unmatched-pattern"
+  ],
+  "apps/{app,api}/**/*.{json,jsonc,css,scss,less,md,mdx,yaml,yml,html}": [
+    "oxfmt --no-error-on-unmatched-pattern"
+  ]
+}

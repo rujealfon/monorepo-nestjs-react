@@ -29,6 +29,10 @@ Nest's packages are ESM only, and this project is ESM too: relative imports end 
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
+## Linting and formatting (this repo)
+
+`pnpm --filter api lint` runs oxlint with type-aware checks over `src/`, `test/` and the Vitest configs. Rules live in `.oxlintrc.json`; the `vitest` plugin is enabled only for `src/**/*.spec.ts` and `test/**` through an override. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter api format` runs it and then `oxlint --fix`, and `pnpm --filter api format:check` verifies formatting.
+
 ## Production data: NestJS Observe
 
 This app's production telemetry - traces, errors, logs and metrics - goes to [NestJS Observe](https://observe.nestjs.com). Until `ObserveModule` is registered in `src/app.module.ts`, nothing is sent: `npx @nestjs/observe link` sets it up in one step - it installs `@nestjs/observe`, wires it into the app, and writes the key pair (`OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`) to `.env`.
