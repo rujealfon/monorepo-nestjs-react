@@ -79,7 +79,7 @@ importers:
         specifier: ^4.1.2
         version: 4.1.12(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0))
 
-  apps/web:
+  apps/app:
     dependencies:
       '@tailwindcss/vite':
         specifier: ^4.1.18
