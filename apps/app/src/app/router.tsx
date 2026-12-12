@@ -1,16 +1,17 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 
-import { routeTree } from './routeTree.gen'
+import { routeTree } from '#/routeTree.gen'
 
-export function getRouter() {
-  const router = createTanStackRouter({
+import type { RouterContext } from './router-context'
+
+export function getRouter(context: RouterContext) {
+  return createTanStackRouter({
     routeTree,
+    context,
     scrollRestoration: true,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
   })
-
-  return router
 }
 
 declare module '@tanstack/react-router' {
