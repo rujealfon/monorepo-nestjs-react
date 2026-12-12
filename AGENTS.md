@@ -5,6 +5,7 @@ pnpm + Turborepo monorepo: `apps/api` (NestJS) and `apps/app` (React SPA). Each 
 ## Commands
 
 - Use pnpm only (version pinned in `packageManager`). Run tasks from the repo root through Turbo; scope to one app with `--filter`, e.g. `pnpm turbo test --filter=api`.
+- Local Postgres runs in Docker (`compose.yaml`), driven by root scripts: `pnpm db:up` (waits until healthy), `pnpm db:down`, `pnpm db:reset` (deletes all local data), `pnpm db:logs`, `pnpm db:psql`. Connection settings are in `apps/api/.env.example`. The API's e2e tests need it running: they drop and recreate the `app_test` database on every run.
 - Before handing off, run `pnpm lint && pnpm check-types && pnpm test` from the root. `apps/app` has no test script yet, so `pnpm test` only covers the API.
 
 ## The two apps use different toolchains

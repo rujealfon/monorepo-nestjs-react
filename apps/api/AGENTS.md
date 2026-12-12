@@ -37,3 +37,11 @@ When a task depends on how the app behaves in production - an error users hit, a
 
 - The Observe MCP server answers those questions directly: errors with their traces and logs, slow operations, jobs, and what a release changed (`find_regressions`, `diff_release`). It is included on the Pro plan and above. In Claude Code: `claude mcp add observe --transport http https://observe-api.nestjs.com/mcp`, and the client opens a browser to approve. Other clients: https://www.observe.nestjs.com/documentation/mcp
 - Without it, the user can open the request or error in the Observe dashboard and click **Copy agent prompt**, which hands over that page's trace, stack and logs as text.
+
+## Database (this repo)
+
+PostgreSQL through `@nestjs/typeorm`, connected from `DATABASE_URL` (validated in `src/app.module.ts`). Start it with `pnpm db:up` from the repo root and copy `.env.example` to `.env`.
+
+- Entities: name files `*.entity.ts` and register them with `TypeOrmModule.forFeature([...])` in their feature module (`autoLoadEntities` picks them up). Type relation properties as `Relation<T>` from `typeorm`: SWC emits decorator metadata, and entities that import each other otherwise crash at startup.
+- `synchronize` is off. Schema changes go through migrations in `src/database/migrations/`, which the TypeORM CLI runs from the build output via `src/data-source.ts`: `pnpm migration:generate src/database/migrations/<Name>` (diffs entities against the database in `DATABASE_URL`), `pnpm migration:run`, `pnpm migration:revert`. Read generated SQL before committing it. The app does not run migrations at startup: deploys run `pnpm migration:run` as a release step, before the new version starts.
+- e2e tests use `app_test` (override with `TEST_DATABASE_URL` set in the shell, not `.env`; its database name must end in `_test`). `test/global-setup.ts` drops and recreates it, then runs the built migrations.
