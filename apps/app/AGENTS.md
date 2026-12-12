@@ -17,6 +17,10 @@ The `vercel-react-best-practices` skill also covers Next.js. Skip its server-sid
 
 Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). There is no `tailwind.config.js`; don't create one. Put theme changes in CSS with `@theme`.
 
+## Linting
+
+`pnpm --filter app lint` runs oxlint with type-aware checks over `src/` and `vite.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app check` verifies formatting.
+
 ## React Doctor
 
 `pnpm --filter app react-doctor` (or `pnpm react-doctor` from the root) scans this app with React Doctor. Configuration lives in `doctor.config.json`; `src/routeTree.gen.ts` is ignored there because it is generated.

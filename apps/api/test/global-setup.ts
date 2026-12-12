@@ -1,6 +1,8 @@
 import { existsSync } from 'node:fs';
+
 import pg from 'pg';
 import { DataSource } from 'typeorm';
+
 import { testDatabaseUrl } from './database-url.js';
 
 const dist = `${import.meta.dirname}/../dist`;

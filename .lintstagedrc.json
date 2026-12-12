@@ -1,0 +1,7 @@
+{
+  "apps/app/**/*.{js,jsx,ts,tsx}": ["oxlint --fix", "oxfmt"],
+  "apps/api/**/*.{js,ts}": ["oxlint --fix", "oxfmt"],
+  "apps/{app,api}/**/*.{json,jsonc,css,scss,less,md,mdx,yaml,yml,html}": [
+    "oxfmt"
+  ]
+}

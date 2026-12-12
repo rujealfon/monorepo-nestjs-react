@@ -17,6 +17,7 @@ pnpm install
 pnpm dev           # run both apps in watch mode
 pnpm build
 pnpm lint
+pnpm check         # verify formatting
 pnpm check-types
 pnpm test          # unit tests
 pnpm test:e2e      # API e2e tests

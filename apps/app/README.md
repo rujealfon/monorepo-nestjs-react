@@ -10,7 +10,7 @@ Run from the repo root (`pnpm dev` starts this app and the API together), or for
 pnpm --filter app dev               # http://localhost:5173
 pnpm --filter app build
 pnpm --filter app lint
-pnpm --filter app format            # prettier --write + eslint --fix
+pnpm --filter app format            # oxfmt + oxlint --fix
 pnpm --filter app check-types
 pnpm --filter app generate-routes   # regenerate src/routeTree.gen.ts
 ```

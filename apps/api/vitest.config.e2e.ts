@@ -1,5 +1,6 @@
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
+
 import { testDatabaseUrl } from './test/database-url.js';
 
 export default defineConfig({

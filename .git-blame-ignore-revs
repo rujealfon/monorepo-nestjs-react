@@ -1,0 +1,4 @@
+# Formatting-only commits that git blame should skip.
+# Add the SHA of each mass-formatting commit on its own line below.
+# GitHub honors this file automatically. For local git:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
