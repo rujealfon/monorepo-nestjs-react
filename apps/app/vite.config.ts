@@ -8,6 +8,17 @@ import tailwindcss from '@tailwindcss/vite'
 
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
+  server: {
+    proxy: {
+      // Dev only: forwards /api/* to the NestJS app, stripping the prefix,
+      // so the browser stays same-origin and the API needs no CORS.
+      '/api': {
+        target: process.env.API_URL ?? 'http://localhost:3000',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api/, ''),
+      },
+    },
+  },
   plugins: [
     devtools(),
     tailwindcss(),
