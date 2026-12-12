@@ -1,0 +1,26 @@
+# AGENTS.md
+
+pnpm + Turborepo monorepo: `apps/api` (NestJS) and `apps/app` (React SPA). Each app has its own AGENTS.md with its own rules; read it before working there.
+
+## Commands
+
+- Use pnpm only (version pinned in `packageManager`). Run tasks from the repo root through Turbo; scope to one app with `--filter`, e.g. `pnpm turbo test --filter=api`.
+- Before handing off, run `pnpm lint && pnpm check-types && pnpm test` from the root. `apps/app` has no test script yet, so `pnpm test` only covers the API.
+
+## The two apps use different toolchains
+
+Don't carry conventions across the boundary:
+
+| | `apps/api` | `apps/app` |
+| --- | --- | --- |
+| Lint | oxlint (type-aware) | ESLint (`@tanstack/eslint-config`) |
+| Format | Prettier, semicolons | Prettier, no semicolons |
+| Modules | Node ESM: relative imports end in `.js` | Vite bundler: imports have no extension |
+| Tests | Vitest | none yet |
+
+A shared package under `packages/` would be consumed by both, so it must resolve under Node ESM (explicit `.js` extensions) and under Vite.
+
+## Agent files and skills
+
+- Each `CLAUDE.md` holds only `@AGENTS.md`. Put guidance in the AGENTS.md next to it, not in CLAUDE.md.
+- Skills are installed into `.agents/skills/` and pinned in `skills-lock.json`. `.claude/skills/` holds symlinks to them. Don't hand-edit installed skills: update them through their installer (e.g. `npx @nestjs/skills add --agent all` for the NestJS ones), or local edits are lost on the next update.
