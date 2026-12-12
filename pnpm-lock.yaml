@@ -147,9 +147,6 @@ importers:
       tailwindcss:
         specifier: ^4.1.18
         version: 4.3.5
-      zustand:
-        specifier: 5.1.0
-        version: 5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
     devDependencies:
       '@tanstack/devtools-vite':
         specifier: 0.8.7
@@ -190,6 +187,9 @@ importers:
       vite:
         specifier: ^8.0.0
         version: 8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
 
 packages:
 
@@ -4724,24 +4724,6 @@ packages:
   zod@4.6.7:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
-  zustand@5.1.0:
-    resolution: {integrity: sha512-ciJZlP48M1PTQbVQq81CGVFxHTLpZNrFjKqwjtCU34AWuXTZT/jrF3p9+fI84Cf1eSCMLapxqBy/SNTfwOBuqA==}
-    engines: {node: '>=12.20.0'}
-    peerDependencies:
-      '@types/react': '>=18.0.0'
-      immer: '>=9.0.6'
-      react: '>=18.0.0'
-      use-sync-external-store: '>=1.2.0'
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
-      immer:
-        optional: true
-      react:
-        optional: true
-      use-sync-external-store:
-        optional: true
-
 snapshots:
 
   '@angular-devkit/core@22.2.7(chokidar@5.0.0)':
@@ -6490,7 +6472,7 @@ snapshots:
       obug: 2.2.1
       std-env: 4.3.0
       tinyrainbow: 3.2.1
-      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+      vitest: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -6500,6 +6482,14 @@ snapshots:
       '@vitest/utils': 4.1.12
       chai: 6.3.0
       tinyrainbow: 3.2.1
+
+  '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))':
+    dependencies:
+      '@vitest/spy': 4.1.12
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)
 
   '@vitest/mocker@4.1.12(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
@@ -8791,6 +8781,35 @@ snapshots:
       napi-windows-process-start-time: 0.1.0
       yaml: 2.9.1
 
+  vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.8)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)):
+    dependencies:
+      '@vitest/expect': 4.1.12
+      '@vitest/mocker': 4.1.12(vite@8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1))
+      '@vitest/pretty-format': 4.1.12
+      '@vitest/runner': 4.1.12
+      '@vitest/snapshot': 4.1.12
+      '@vitest/spy': 4.1.12
+      '@vitest/utils': 4.1.12
+      es-module-lexer: 2.3.2
+      expect-type: 1.4.0
+      magic-string: 0.30.21
+      obug: 2.2.1
+      pathe: 2.0.3
+      picomatch: 4.0.7
+      std-env: 4.3.0
+      tinybench: 2.9.0
+      tinyexec: 1.5.1
+      tinyglobby: 0.2.17
+      tinyrainbow: 3.2.1
+      vite: 8.4.2(@types/node@22.20.8)(jiti@2.7.0)(yaml@2.9.1)
+      why-is-node-running: 2.3.0
+    optionalDependencies:
+      '@opentelemetry/api': 1.9.1
+      '@types/node': 22.20.8
+      '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
+    transitivePeerDependencies:
+      - msw
+
   vitest@4.1.12(@opentelemetry/api@1.9.1)(@types/node@24.19.5)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1)):
     dependencies:
       '@vitest/expect': 4.1.12
@@ -8895,9 +8914,3 @@ snapshots:
       zod: 4.6.7
 
   zod@4.6.7: {}
-
-  zustand@5.1.0(@types/react@19.3.3)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1)):
-    optionalDependencies:
-      '@types/react': 19.3.3
-      react: 19.3.1
-      use-sync-external-store: 1.7.0(react@19.3.1)

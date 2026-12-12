@@ -31,15 +31,19 @@ Import across folders with `#/...` (the `#/*` import map in `package.json`). Ins
 - Keep `defaultPreloadStaleTime: 0` on the router so preloading does not serve stale loader data.
 - Create the client once in `src/app/main.tsx` with `createQueryClient()` and pass it to the router context.
 - A route `errorComponent` resets the Query error boundary (`useQueryErrorResetBoundary()`) and calls `router.invalidate()` to retry.
-- Send HTTP through `apiFetch` from `#/lib/api-client`, with relative `/api/...` URLs only (see "Talking to the API").
+- Send HTTP through `apiFetch` from `#/lib/api-client`, with relative `/api/...` URLs only (see "Talking to the API"). Pass a `parse` function that checks the decoded body and returns the typed value; `apiFetch` never casts the response.
 - The Query devtools panel is registered alongside the router panel in `src/routes/__root.tsx`.
 
 ## State management
 
 - Server state belongs to TanStack Query, URL state to TanStack Router search params, and component state to `useState`/`useReducer`. Reach for a store only for client-only state shared by unrelated components.
-- Global client state uses Zustand (`zustand` is installed but no store exists yet). Put app-wide stores in `src/lib/stores/` and feature-scoped stores in `src/features/<name>/store.ts`, exporting a hook.
+- Global client state uses Zustand. It is not installed yet: add it with `pnpm --filter app add zustand` in the change that creates the first store. Put app-wide stores in `src/lib/stores/` and feature-scoped stores in `src/features/<name>/store.ts`, exporting a hook.
 - Create stores with the curried form, `create<State>()(...)`, so middleware typings work, and read them with selectors (`useStore((state) => state.value)`) to limit re-renders.
 - Never copy Query data into a store: that duplicates the cache and reintroduces staleness bugs.
+
+## Testing
+
+Vitest runs unit tests: `pnpm --filter app test` (or `pnpm turbo test --filter=app`). Tests are `src/**/*.test.ts` next to the code they cover, configured in `vitest.config.ts` with the Node environment. There is no DOM environment yet; add jsdom and Testing Library when the first component test needs them.
 
 ## Styling
 
@@ -47,7 +51,7 @@ Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). 
 
 ## Linting
 
-`pnpm --filter app lint` runs oxlint with type-aware checks over `src/` and `vite.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
+`pnpm --filter app lint` runs oxlint with type-aware checks over `src/`, `vite.config.ts` and `vitest.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
 
 ## React Doctor
 

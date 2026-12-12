@@ -10,6 +10,14 @@ export class ApiError extends Error {
   }
 }
 
+/** A same-origin path such as `/api/users`; `//host` URLs are rejected. */
+type ApiPath = `/${string}`
+
+export interface ApiFetchOptions<T> extends RequestInit {
+  /** Validates the decoded body and narrows it to `T`; throw if it does not match. */
+  parse: (body: unknown) => T
+}
+
 async function readBody(response: Response): Promise<unknown> {
   const text = await response.text()
 
@@ -34,11 +42,17 @@ async function readBody(response: Response): Promise<unknown> {
 }
 
 export async function apiFetch<T>(
-  path: `/${string}`,
-  init?: RequestInit,
+  path: ApiPath,
+  { parse, ...init }: ApiFetchOptions<T>,
 ): Promise<T> {
-  const headers = new Headers(init?.headers)
-  headers.set('Accept', 'application/json')
+  if (path.startsWith('//')) {
+    throw new TypeError(`apiFetch only accepts same-origin paths: ${path}`)
+  }
+
+  const headers = new Headers(init.headers)
+  if (!headers.has('Accept')) {
+    headers.set('Accept', 'application/json')
+  }
 
   const response = await fetch(path, { ...init, headers })
 
@@ -46,5 +60,5 @@ export async function apiFetch<T>(
     throw new ApiError(response.status, await readBody(response))
   }
 
-  return (await readBody(response)) as T
+  return parse(await readBody(response))
 }
