@@ -13,7 +13,7 @@
     "lint": "oxlint --type-aware --report-unused-disable-directives src/ vite.config.ts",
     "react-doctor": "react-doctor --no-telemetry",
     "format": "oxfmt && oxlint --type-aware --fix src/ vite.config.ts",
-    "check": "oxfmt --check",
+    "format:check": "oxfmt --check",
     "check-types": "tsc --noEmit"
   },
   "dependencies": {

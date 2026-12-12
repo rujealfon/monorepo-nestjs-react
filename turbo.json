@@ -10,7 +10,7 @@
       "dependsOn": ["^check-types"]
     },
     "lint": {},
-    "check": {},
+    "format:check": {},
     "react-doctor": {
       "cache": false
     },

@@ -19,7 +19,7 @@ Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). 
 
 ## Linting
 
-`pnpm --filter app lint` runs oxlint with type-aware checks over `src/` and `vite.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app check` verifies formatting.
+`pnpm --filter app lint` runs oxlint with type-aware checks over `src/` and `vite.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
 
 ## React Doctor
 

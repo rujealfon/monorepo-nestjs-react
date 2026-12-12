@@ -94,10 +94,10 @@ importers:
         specifier: ^0.82.0
         version: 0.82.0
       oxlint:
-        specifier: ^1.58.0
+        specifier: ^1.97.0
         version: 1.97.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
-        specifier: ^7.0.2001
+        specifier: ^7.0.2009
         version: 7.0.2009
       source-map-support:
         specifier: ^0.5.21

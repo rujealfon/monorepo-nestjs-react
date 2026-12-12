@@ -1,14 +1,12 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": [
-    "eslint",
-    "typescript",
-    "unicorn",
-    "oxc",
-    "import",
-    "promise",
-    "vitest"
-  ],
+  "plugins": ["eslint", "typescript", "unicorn", "oxc", "import", "promise"],
+  "categories": {
+    "correctness": "error"
+  },
+  "env": {
+    "node": true
+  },
   "rules": {
     "typescript/no-explicit-any": "off",
     "typescript/no-floating-promises": "error",
@@ -16,9 +14,29 @@
     "import/first": "error",
     "import/newline-after-import": "error",
     "import/no-commonjs": "error",
-    "import/no-duplicates": "error"
+    "import/no-duplicates": "error",
+    "promise/no-callback-in-promise": "error",
+    "promise/no-new-statics": "error",
+    "promise/no-return-wrap": "error",
+    "promise/param-names": "error",
+    "promise/valid-params": "error",
+    "unicorn/prefer-node-protocol": "error"
   },
-  "env": {
-    "node": true
-  }
+  "overrides": [
+    {
+      "files": ["src/**/*.spec.ts", "test/**/*.ts"],
+      "plugins": ["vitest"],
+      "rules": {
+        "vitest/expect-expect": "error",
+        "vitest/hoisted-apis-on-top": "error",
+        "vitest/no-conditional-expect": "error",
+        "vitest/no-disabled-tests": "warn",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-standalone-expect": "error",
+        "vitest/valid-describe-callback": "error",
+        "vitest/valid-expect": "error",
+        "vitest/valid-title": "error"
+      }
+    }
+  ]
 }
