@@ -1,0 +1,58 @@
+name: release
+
+on:
+  workflow_run:
+    workflows: [ci]
+    types: [completed]
+    branches: [main]
+
+# Runs after CI succeeded on a push to main, so a release only ever points at a
+# commit whose checks passed. Separate from ci.yml to keep this write token out
+# of the workflow that runs on pull requests. Releases and notes only: the
+# github plugin's commenting is disabled in release.config.mjs.
+permissions:
+  contents: write
+
+jobs:
+  release:
+    # The `branches` filter above matches the triggering run's branch name, so a
+    # pull request whose head branch is also called main would pass it too.
+    # Require an actual push to this repository's main.
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Never cancel a release mid-flight: tag and release creation must finish.
+    # Job-level so a run that this `if` skips does not take the pending slot
+    # and displace a real release that is waiting behind the running one.
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      # Actions are pinned to commit SHAs because this job holds a write token.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          # semantic-release authenticates its own push from GITHUB_TOKEN, so
+          # the token does not need to sit in the git config during install.
+          persist-credentials: false
+      # Guard against main having been rewritten (a ruleset bypass) between the
+      # CI run and this job: never tag a commit that is no longer on main.
+      - name: Require the released commit to be on main
+        run: git merge-base --is-ancestor HEAD origin/main
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0; version comes from packageManager in package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      # No lifecycle scripts are needed here and none should run before
+      # semantic-release.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: semantic-release
+        run: pnpm exec semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

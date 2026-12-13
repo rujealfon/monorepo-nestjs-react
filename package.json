@@ -1,9 +1,13 @@
 {
   "name": "monorepo-nestjs-react",
   "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rujealfon/monorepo-nestjs-react.git"
+  },
   "packageManager": "pnpm@11.28.5",
   "engines": {
-    "node": ">=22"
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "dev": "turbo run dev",
@@ -22,14 +26,18 @@
     "db:logs": "docker compose logs -f postgres",
     "db:psql": "docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
     "db:studio": "docker compose --profile studio up -d --build --wait drizzle-studio",
+    "release": "semantic-release",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
+    "semantic-release": "^25.0.9",
     "turbo": "^2.11.14"
   }
 }
