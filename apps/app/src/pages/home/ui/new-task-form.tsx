@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 
 import { Button, Input, Label } from '#/shared/ui'
 
@@ -10,7 +10,7 @@ export function NewTaskForm() {
   const [name, setName] = useState('')
   const createTask = useCreateTask()
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const trimmed = name.trim()
     if (trimmed === '') {
