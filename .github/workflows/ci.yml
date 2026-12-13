@@ -2,6 +2,9 @@ name: ci
 
 on:
   pull_request:
+    # `edited` re-runs the PR title lint when the title changes, so fixing a
+    # rejected title clears the required check without pushing a commit.
+    types: [opened, edited, synchronize, reopened]
   push:
     branches: [main]
 
@@ -40,6 +43,13 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Squash merges make the PR title the commit that lands on main, so lint
+      # the title rather than the branch's commits. Push builds have no title.
+      - name: Lint pull request title
+        if: github.event_name == 'pull_request'
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --verbose
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm check-types
