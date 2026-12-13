@@ -63,7 +63,11 @@ The shadcn theme lives in `src/styles.css`: colour tokens as CSS variables in `:
 
 ## Linting
 
-`pnpm --filter app lint` runs oxlint with type-aware checks over `src/`, `vite.config.ts` and `vitest.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` and `src/lib/api-schema.gen.ts` are ignored because they are generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
+`pnpm --filter app lint` runs oxlint with type-aware checks over `src/`, `vite.config.ts` and `vitest.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` and `src/lib/api-schema.gen.ts` are ignored because they are generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them.
+
+`@shadcn/lint` (an oxlint JS plugin, `jsPlugins` in `.oxlintrc.json`, pinned exactly) checks class names against the theme in `src/styles.css`: `no-raw-colors` (use theme tokens, not `slate-500`), `no-unknown-classes` (classes Tailwind can't generate), `no-arbitrary-values` (`p-[13px]`; off under `src/components/ui/**`, whose shadcn code uses them) and `no-inline-styles`. Its messages name the fix; follow them rather than disabling the rule. If a design needs a new colour or utility, declare it in `src/styles.css` (`--color-<name>` in `@theme`, or `@utility`). With a JS plugin loaded, a clean run prints nothing; the exit code is the result.
+
+Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
 
 ## React Doctor
 

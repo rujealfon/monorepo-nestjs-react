@@ -9,6 +9,7 @@
     "unicorn",
     "oxc"
   ],
+  "jsPlugins": ["@shadcn/lint"],
   "categories": {
     "correctness": "error"
   },
@@ -67,6 +68,18 @@
     "typescript/no-unnecessary-type-assertion": "error",
     "typescript/no-unsafe-function-type": "error",
     "typescript/prefer-for-of": "warn",
-    "unicorn/prefer-node-protocol": "error"
-  }
+    "unicorn/prefer-node-protocol": "error",
+    "shadcn/no-raw-colors": "error",
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/no-arbitrary-values": "error",
+    "shadcn/no-inline-styles": "error"
+  },
+  "overrides": [
+    {
+      "files": ["src/components/ui/**"],
+      "rules": {
+        "shadcn/no-arbitrary-values": "off"
+      }
+    }
+  ]
 }
