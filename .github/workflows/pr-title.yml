@@ -1,0 +1,39 @@
+name: pr-title
+
+# Squash merges make the PR title the commit that lands on main, so lint the
+# title rather than the branch's commits. Separate from ci.yml so that editing
+# a PR (`edited` also fires for body and base changes) re-runs only this quick
+# check, not the full build and e2e suite.
+on:
+  pull_request:
+    # `synchronize` attaches the check to each new head commit; `edited` lets a
+    # fixed title clear the check without pushing a commit.
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-title-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # The job name is the status check that branch rules on main require.
+  pr-title:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0; version comes from packageManager in package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: pnpm
+      # Only commitlint runs here, so no lifecycle scripts are needed.
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - name: Lint pull request title
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$PR_TITLE" | pnpm exec commitlint --verbose

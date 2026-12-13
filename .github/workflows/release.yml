@@ -32,19 +32,20 @@ jobs:
       group: release
       cancel-in-progress: false
     steps:
-      - uses: actions/checkout@v4
+      # Actions are pinned to commit SHAs because this job holds a write token.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
           # semantic-release authenticates its own push from GITHUB_TOKEN, so
           # the token does not need to sit in the git config during install.
           persist-credentials: false
-      # A tag push also reports event push and head_branch main, so require the
-      # commit to be on the branch before it can be tagged.
+      # Guard against main having been rewritten (a ruleset bypass) between the
+      # CI run and this job: never tag a commit that is no longer on main.
       - name: Require the released commit to be on main
         run: git merge-base --is-ancestor HEAD origin/main
-      - uses: pnpm/action-setup@v4 # version comes from packageManager in package.json
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0; version comes from packageManager in package.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
