@@ -1,22 +1,21 @@
 import { ApiError, apiFetch } from '#/lib/api-client'
+import type { CreateTask, Task, UpdateTask } from '#/lib/api-types'
 
 import { parseTask } from './get-tasks'
-import type { Task } from './get-tasks'
-
-export type TaskChanges = Partial<Pick<Task, 'name' | 'done'>>
 
 const jsonHeaders = { 'Content-Type': 'application/json' }
 
-export function createTask(name: string): Promise<Task> {
+export function createTask(name: CreateTask['name']): Promise<Task> {
+  const body: CreateTask = { name }
   return apiFetch('/api/tasks', {
     method: 'POST',
     headers: jsonHeaders,
-    body: JSON.stringify({ name }),
+    body: JSON.stringify(body),
     parse: parseTask,
   })
 }
 
-export function updateTask(id: number, changes: TaskChanges): Promise<Task> {
+export function updateTask(id: Task['id'], changes: UpdateTask): Promise<Task> {
   return apiFetch(`/api/tasks/${id}`, {
     method: 'PATCH',
     headers: jsonHeaders,
@@ -25,7 +24,7 @@ export function updateTask(id: number, changes: TaskChanges): Promise<Task> {
   })
 }
 
-export function deleteTask(id: number): Promise<void> {
+export function deleteTask(id: Task['id']): Promise<void> {
   return apiFetch(`/api/tasks/${id}`, {
     method: 'DELETE',
     parse: () => undefined,

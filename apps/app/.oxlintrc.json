@@ -15,7 +15,11 @@
   "env": {
     "browser": true
   },
-  "ignorePatterns": ["dist/**", "src/routeTree.gen.ts"],
+  "ignorePatterns": [
+    "dist/**",
+    "src/routeTree.gen.ts",
+    "src/lib/api-schema.gen.ts"
+  ],
   "rules": {
     "eslint/no-case-declarations": "error",
     "eslint/no-fallthrough": "error",

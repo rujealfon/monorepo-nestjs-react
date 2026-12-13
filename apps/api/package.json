@@ -25,7 +25,8 @@
     "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
     "migration:generate": "drizzle-kit generate",
     "migration:create": "drizzle-kit generate --custom",
-    "migration:run": "nest build && node --env-file-if-exists=.env dist/database/migrate.js"
+    "migration:run": "nest build && node --env-file-if-exists=.env dist/database/migrate.js",
+    "openapi:emit": "nest build && node dist/scripts/emit-openapi.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

@@ -16,6 +16,10 @@ describe('parseTasks', () => {
     expect(parseTasks([])).toEqual([])
   })
 
+  it('keeps only the known fields of each task', () => {
+    expect(parseTasks([{ ...task, extra: 'dropped' }])).toEqual([task])
+  })
+
   it('rejects a body that is not a list', () => {
     expect(() => parseTasks(task)).toThrow(TypeError)
     expect(() => parseTasks('Hello')).toThrow(TypeError)

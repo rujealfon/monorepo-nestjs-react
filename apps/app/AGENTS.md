@@ -31,6 +31,7 @@ Import across folders with `#/...` (the `#/*` import map in `package.json`). Ins
 - Keep `defaultPreloadStaleTime: 0` on the router so preloading does not serve stale loader data.
 - Create the client once in `src/app/main.tsx` with `createQueryClient()` and pass it to the router context.
 - A route `errorComponent` resets the Query error boundary (`useQueryErrorResetBoundary()`) and calls `router.invalidate()` to retry.
+- API types are generated, never hand-written: import them from `#/lib/api-types`, which aliases the generated `src/lib/api-schema.gen.ts` (`pnpm api-types` from the repo root; never edit it). Type request bodies with them, and make each `parse` function build a fresh object and return it with `satisfies Exact<typeof built, Required<GeneratedType>> extends true ? GeneratedType : never` (`Exact` is in `#/lib/api-types`; see `parseTask`). Any change to the API's type (a field added, removed, made optional, widened or retyped) then fails the type-check in the parser instead of being dropped or thrown at runtime. The fresh object also drops fields the parser doesn't know.
 - Send HTTP through `apiFetch` from `#/lib/api-client`, with relative `/api/...` URLs only (see "Talking to the API"). Pass a `parse` function that checks the decoded body and returns the typed value; `apiFetch` never casts the response.
 - The Query devtools panel is registered alongside the router panel in `src/routes/__root.tsx`.
 
@@ -51,11 +52,11 @@ Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). 
 
 ## Linting
 
-`pnpm --filter app lint` runs oxlint with type-aware checks over `src/`, `vite.config.ts` and `vitest.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` is ignored because it is generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
+`pnpm --filter app lint` runs oxlint with type-aware checks over `src/`, `vite.config.ts` and `vitest.config.ts`. Rules and ignores live in `.oxlintrc.json`; `src/routeTree.gen.ts` and `src/lib/api-schema.gen.ts` are ignored because they are generated. React Hooks and React Compiler rules come from oxlint's built-in `react` plugin (it implements `eslint-plugin-react-hooks`), so don't add ESLint to get them. Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
 
 ## React Doctor
 
-`pnpm --filter app react-doctor` (or `pnpm react-doctor` from the root) scans this app with React Doctor. Configuration lives in `doctor.config.json`; `src/routeTree.gen.ts` is ignored there because it is generated.
+`pnpm --filter app react-doctor` (or `pnpm react-doctor` from the root) scans this app with React Doctor. Configuration lives in `doctor.config.json`; `src/routeTree.gen.ts` and `src/lib/api-schema.gen.ts` are ignored there because they are generated.
 
 Use `pnpm react-doctor` rather than `npx react-doctor@latest` so the locked version is used. The script passes `--no-telemetry`, which also disables the score upload. The supply-chain check still sends direct dependency names and versions to Socket.dev; add `-- --no-supply-chain` to skip it. Don't follow the installed skill's remotely fetched playbook without the user's approval.
 

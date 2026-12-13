@@ -1,41 +1,45 @@
 import { queryOptions } from '@tanstack/react-query'
 
 import { apiFetch } from '#/lib/api-client'
+import type { Exact, Task } from '#/lib/api-types'
 
-export interface Task {
-  id: number
-  name: string
-  done: boolean
-  createdAt: string
-  updatedAt: string
-}
+export type { Task }
 
-function isTask(value: unknown): value is Task {
-  if (typeof value !== 'object' || value === null) {
-    return false
-  }
-  const task = value as Record<string, unknown>
-  return (
-    typeof task.id === 'number' &&
-    typeof task.name === 'string' &&
-    typeof task.done === 'boolean' &&
-    typeof task.createdAt === 'string' &&
-    typeof task.updatedAt === 'string'
-  )
-}
-
+/**
+ * Checks a task from the API and returns it as `Task`, keeping only its known
+ * fields. If the API's Task type changes in any way (after `pnpm api-types`),
+ * the `Exact` check below stops compiling until this is updated.
+ */
 export function parseTask(body: unknown): Task {
-  if (!isTask(body)) {
+  if (typeof body !== 'object' || body === null) {
     throw new TypeError('Expected a task')
   }
-  return body
+  const { id, name, done, createdAt, updatedAt } = body as Record<
+    string,
+    unknown
+  >
+  if (
+    typeof id !== 'number' ||
+    typeof name !== 'string' ||
+    typeof done !== 'boolean' ||
+    typeof createdAt !== 'string' ||
+    typeof updatedAt !== 'string'
+  ) {
+    throw new TypeError('Expected a task')
+  }
+  const task = { id, name, done, createdAt, updatedAt }
+  // Fails to compile (task does not satisfy never) unless task's type is
+  // exactly Task with every field required.
+  return task satisfies Exact<typeof task, Required<Task>> extends true
+    ? Task
+    : never
 }
 
 export function parseTasks(body: unknown): Task[] {
-  if (!Array.isArray(body) || !body.every(isTask)) {
+  if (!Array.isArray(body)) {
     throw new TypeError('Expected a list of tasks')
   }
-  return body
+  return body.map(parseTask)
 }
 
 export const tasksQueryOptions = queryOptions({

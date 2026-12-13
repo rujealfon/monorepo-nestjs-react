@@ -1,6 +1,7 @@
 import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import type { OpenAPIObject } from '@nestjs/swagger';
 import { apiReference } from '@scalar/nestjs-api-reference';
 
 export const openApiDocumentPath = '/openapi.json';
@@ -32,20 +33,18 @@ export function isOpenApiEnabled(app: INestApplication): boolean {
 }
 
 /**
- * Serves the OpenAPI document at /openapi.json and a Scalar API reference at
- * /reference. Request and response schemas come from the zod schemas on the
- * routes (`@Body({ schema })`, `@ApiOkResponse({ standardSchema })`), which
- * are derived from the Drizzle tables. Call before `app.listen()`.
+ * Builds the OpenAPI document from the routes and their zod schemas
+ * (`@Body({ schema })`, `@ApiOkResponse({ standardSchema })`), which are
+ * derived from the Drizzle tables. Shared by `setupOpenApi()` and
+ * `pnpm openapi:emit`, so the served and committed documents match.
  */
-export function setupOpenApi(app: INestApplication): void {
+export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()
     .setTitle('API')
     .setDescription('The monorepo API. Generated from the routes and schemas.')
     .setVersion('1.0')
     .build();
 
-  // Built now, not on the first request, so a schema that can't be converted
-  // stops the app at boot instead of answering 500 later.
   const document = SwaggerModule.createDocument(app, config);
   // setup() serves the document outside Nest's router, so it isn't listed.
   document.paths[openApiDocumentPath] = {
@@ -55,6 +54,17 @@ export function setupOpenApi(app: INestApplication): void {
       responses: { '200': { description: 'The OpenAPI document' } },
     },
   };
+  return document;
+}
+
+/**
+ * Serves the OpenAPI document at /openapi.json and a Scalar API reference at
+ * /reference. Call before `app.listen()`.
+ */
+export function setupOpenApi(app: INestApplication): void {
+  // Built now, not on the first request, so a schema that can't be converted
+  // stops the app at boot instead of answering 500 later.
+  const document = buildOpenApiDocument(app);
 
   SwaggerModule.setup('openapi', app, document, {
     ui: false,

@@ -46,11 +46,11 @@ const serverManaged = { createdAt: true, updatedAt: true } as const;
 export const taskResponseSchema = createSelectSchema(tasks, {
   createdAt: z.iso.datetime(),
   updatedAt: z.iso.datetime(),
-});
+}).meta({ id: 'Task' });
 
-export const insertTaskSchema = createInsertSchema(tasks, refinements).omit(
-  serverManaged,
-);
+export const insertTaskSchema = createInsertSchema(tasks, refinements)
+  .omit(serverManaged)
+  .meta({ id: 'CreateTask' });
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 
 export const patchTaskSchema = createUpdateSchema(tasks, refinements)
@@ -60,5 +60,5 @@ export const patchTaskSchema = createUpdateSchema(tasks, refinements)
     message: 'Send at least one field to update',
   })
   // The refine above doesn't reach the OpenAPI document; this does.
-  .meta({ minProperties: 1 });
+  .meta({ id: 'UpdateTask', minProperties: 1 });
 export type PatchTask = z.infer<typeof patchTaskSchema>;
