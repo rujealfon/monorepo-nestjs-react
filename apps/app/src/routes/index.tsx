@@ -33,7 +33,7 @@ function HomeError({ error }: ErrorComponentProps) {
   return (
     <main className="p-8">
       <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="mt-2 text-red-600">
+      <p className="mt-2 text-destructive">
         {error instanceof Error ? error.message : String(error)}
       </p>
       <Button

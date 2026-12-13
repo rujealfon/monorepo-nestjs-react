@@ -2,6 +2,9 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 
 import { Button } from '#/components/ui/button'
+import { Checkbox } from '#/components/ui/checkbox'
+import { Input } from '#/components/ui/input'
+import { Label } from '#/components/ui/label'
 
 import type { Task } from '../api/get-tasks'
 import { mutationErrorMessage } from '../api/task-mutations'
@@ -34,37 +37,32 @@ export function TaskItem({ task }: { task: Task }) {
   }
 
   return (
-    <li className="rounded-md border border-slate-200 p-3">
+    <li className="rounded-lg border p-3">
       <div className="flex items-center gap-3">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={task.done}
           disabled={busy}
-          onChange={(event) =>
-            updateTask.mutate({
-              id: task.id,
-              changes: { done: event.target.checked },
-            })
+          onCheckedChange={(checked) =>
+            updateTask.mutate({ id: task.id, changes: { done: checked } })
           }
           aria-label={`Mark "${task.name}" as ${task.done ? 'not done' : 'done'}`}
-          className="size-4"
         />
         {draft === null ? (
           <>
             <span
-              className={`flex-1 ${task.done ? 'text-slate-500 line-through' : ''}`}
+              className={`flex-1 ${task.done ? 'text-muted-foreground line-through' : ''}`}
             >
               {task.name}
             </span>
             <Button
-              variant="secondary"
+              variant="outline"
               disabled={busy}
               onClick={() => setDraft(task.name)}
             >
               Edit
             </Button>
             <Button
-              variant="danger"
+              variant="destructive"
               disabled={busy}
               onClick={() => deleteTask.mutate(task.id)}
             >
@@ -73,10 +71,10 @@ export function TaskItem({ task }: { task: Task }) {
           </>
         ) : (
           <form onSubmit={handleRename} className="flex flex-1 gap-2">
-            <label htmlFor={`task-${task.id}-name`} className="sr-only">
+            <Label htmlFor={`task-${task.id}-name`} className="sr-only">
               Task name
-            </label>
-            <input
+            </Label>
+            <Input
               id={`task-${task.id}-name`}
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
@@ -85,13 +83,13 @@ export function TaskItem({ task }: { task: Task }) {
               }}
               maxLength={500}
               ref={focusOnMount}
-              className="flex-1 rounded-md border border-slate-300 px-3 py-1"
+              className="flex-1"
             />
             <Button type="submit" disabled={busy}>
               {updateTask.isPending ? 'Saving…' : 'Save'}
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               disabled={busy}
               onClick={() => setDraft(null)}
             >
@@ -101,7 +99,7 @@ export function TaskItem({ task }: { task: Task }) {
         )}
       </div>
       {error ? (
-        <p role="alert" className="mt-2 text-sm text-red-600">
+        <p role="alert" className="mt-2 text-sm text-destructive">
           {mutationErrorMessage(error)}
         </p>
       ) : null}

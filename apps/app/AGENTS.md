@@ -12,7 +12,7 @@ The `vercel-react-best-practices` skill also covers Next.js. Skip its server-sid
 
 - `src/app/` is the composition root: it creates the Query client and router and mounts the app.
 - `src/features/<name>/` holds vertical slices. A feature keeps its own `api/`, `components/`, `hooks/` and exports its public surface from `index.ts`.
-- `src/components/ui/` holds shared primitives with no business logic.
+- `src/components/ui/` holds shared primitives with no business logic: shadcn/ui components (see "UI components").
 - `src/lib/` holds cross-cutting helpers, such as the HTTP client.
 - `src/routes/` holds thin TanStack Router files that compose features; keep page logic in the feature.
 
@@ -49,6 +49,17 @@ Vitest runs unit tests: `pnpm --filter app test` (or `pnpm turbo test --filter=a
 ## Styling
 
 Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). There is no `tailwind.config.js`; don't create one. Put theme changes in CSS with `@theme`.
+
+The shadcn theme lives in `src/styles.css`: colour tokens as CSS variables in `:root` (and `.dark`), mapped to utilities in `@theme inline`. Style with the token classes (`bg-primary`, `text-muted-foreground`, `text-destructive`, `border`) rather than raw palette colours such as `slate-500`, so a theme change reaches every screen. Merge class names with `cn` (from the `cn` package, re-exported by `#/lib/utils`).
+
+## UI components
+
+`src/components/ui/` holds [shadcn/ui](https://ui.shadcn.com) components, built on Base UI (`@base-ui/react`, not Radix), style `base-nova`, configured in `components.json`. They are our code once added: edit them freely.
+
+- Add one with the pinned CLI, from `apps/app`: `pnpm exec shadcn add <name>`, then `pnpm format` (the CLI writes semicolons and double quotes). Check what it changed in `package.json`, and don't let it overwrite a component you have edited without reviewing the diff.
+- Don't run `shadcn init`: it is interactive and the project is already set up by hand (`components.json`, `src/styles.css`, `src/lib/utils.ts`).
+- Base UI's API differs from Radix: `Checkbox` reports changes with `onCheckedChange(checked)`, not `onChange(event)`, and composition uses a `render` prop, not `asChild`. Check the installed `@base-ui/react` types before copying Radix-based examples.
+- `Button` defaults to `type="button"`; pass `type="submit"` for form submits. Variants are `default`, `outline`, `secondary`, `ghost`, `destructive` and `link`.
 
 ## Linting
 

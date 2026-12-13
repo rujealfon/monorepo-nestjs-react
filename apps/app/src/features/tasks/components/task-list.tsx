@@ -11,7 +11,7 @@ export function TaskList() {
     <section>
       <NewTaskForm />
       {tasks.length === 0 ? (
-        <p className="mt-6 text-slate-600">No tasks yet.</p>
+        <p className="mt-6 text-muted-foreground">No tasks yet.</p>
       ) : (
         <ul className="mt-6 space-y-2">
           {tasks.map((task) => (
