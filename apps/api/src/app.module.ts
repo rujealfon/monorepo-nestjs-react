@@ -5,8 +5,6 @@ import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
@@ -27,9 +25,7 @@ import { TasksModule } from './tasks/tasks.module.js';
     }),
     TasksModule,
   ],
-  controllers: [AppController],
   providers: [
-    AppService,
     // Validates every parameter declared with { schema }, e.g. @Body({ schema }).
     { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
   ],
