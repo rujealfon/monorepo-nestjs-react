@@ -13,6 +13,14 @@ import { TasksModule } from './tasks/tasks.module.js';
       isGlobal: true,
       validationSchema: z.object({
         PORT: z.coerce.number().default(3000),
+        // Any value: only 'production' changes behaviour (the docs gate).
+        NODE_ENV: z.string().default('development'),
+        // Serve /openapi.json and /reference. Unset or empty: everywhere but
+        // production.
+        OPENAPI_ENABLED: z.preprocess(
+          (value) => (value === '' ? undefined : value),
+          z.stringbool().optional(),
+        ),
         DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
       }),
     }),
