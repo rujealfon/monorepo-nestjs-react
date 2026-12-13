@@ -1,0 +1,12 @@
+{
+  "name": "drizzle-studio",
+  "private": true,
+  "type": "module",
+  "description": "Drizzle Studio for local development. Keep these versions in step with apps/api/package.json.",
+  "dependencies": {
+    "drizzle-kit": "1.0.0-rc.6",
+    "drizzle-orm": "1.0.0-rc.6",
+    "pg": "8.23.1",
+    "zod": "4.6.7"
+  }
+}

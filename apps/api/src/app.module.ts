@@ -1,11 +1,13 @@
-import { Module } from '@nestjs/common';
+import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { TypeOrmModule } from '@nestjs/typeorm';
+import { APP_PIPE } from '@nestjs/core';
+import { DrizzleModule } from '@nestjs/drizzle';
+import { drizzle } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
-import { postgresOptions } from './database/database-options.js';
+import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
   imports: [
@@ -16,16 +18,20 @@ import { postgresOptions } from './database/database-options.js';
         DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/ }),
       }),
     }),
-    TypeOrmModule.forRootAsync({
+    DrizzleModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
-        ...postgresOptions(config.getOrThrow<string>('DATABASE_URL')),
-        // Entities registered with TypeOrmModule.forFeature() in feature modules.
-        autoLoadEntities: true,
+        drizzle,
+        connection: config.getOrThrow<string>('DATABASE_URL'),
       }),
     }),
+    TasksModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    // Validates every parameter declared with { schema }, e.g. @Body({ schema }).
+    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+  ],
 })
 export class AppModule {}

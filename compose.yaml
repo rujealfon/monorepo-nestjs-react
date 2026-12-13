@@ -20,5 +20,23 @@ services:
       timeout: 5s
       retries: 10
 
+  # Drizzle Studio, opt-in: `pnpm db:studio`, then open https://local.drizzle.studio.
+  drizzle-studio:
+    profiles: ['studio']
+    build: ./docker/drizzle-studio
+    # No restart policy: Studio should not outlive the session it was started for.
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@postgres:5432/${POSTGRES_DB:-app}
+    ports:
+      # Bound to localhost, like Postgres. That keeps other machines out, not other
+      # web pages: Studio answers any origin, so stop it (`pnpm db:down`) when done.
+      - '127.0.0.1:${DRIZZLE_STUDIO_PORT:-4983}:4983'
+    volumes:
+      - ./apps/api/drizzle.config.ts:/app/drizzle.config.ts:ro
+      - ./apps/api/src:/app/src:ro
+
 volumes:
   postgres-data:
