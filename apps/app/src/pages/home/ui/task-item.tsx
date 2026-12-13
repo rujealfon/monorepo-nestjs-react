@@ -1,14 +1,11 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 
-import { Button } from '#/components/ui/button'
-import { Checkbox } from '#/components/ui/checkbox'
-import { Input } from '#/components/ui/input'
-import { Label } from '#/components/ui/label'
+import type { Task } from '#/shared/api'
+import { Button, Checkbox, Input, Label } from '#/shared/ui'
 
-import type { Task } from '../api/get-tasks'
 import { mutationErrorMessage } from '../api/task-mutations'
-import { useDeleteTask, useUpdateTask } from '../hooks/use-task-mutations'
+import { useDeleteTask, useUpdateTask } from '../api/use-task-mutations'
 
 // Module-level, so its identity is stable and it runs once when the rename
 // input mounts, not on every render.

@@ -3,9 +3,9 @@ import { ReactQueryDevtoolsPanel } from '@tanstack/react-query-devtools'
 import { Outlet, createRootRouteWithContext } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 
-import type { RouterContext } from '#/app/router-context'
+import type { RouterContext } from '../router-context'
 
-import '#/styles.css'
+import '../styles.css'
 
 export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootComponent,

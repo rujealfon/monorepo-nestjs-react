@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { ApiError } from '#/lib/api-client'
+import { ApiError } from '#/shared/api'
 
 import { mutationErrorMessage } from './task-mutations'
 

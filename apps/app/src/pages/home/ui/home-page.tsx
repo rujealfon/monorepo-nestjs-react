@@ -1,19 +1,13 @@
 import { useQueryErrorResetBoundary } from '@tanstack/react-query'
-import { createFileRoute, useRouter } from '@tanstack/react-router'
+import { useRouter } from '@tanstack/react-router'
 import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
-import { Button } from '#/components/ui/button'
-import { TaskList, tasksQueryOptions } from '#/features/tasks'
+import { Button } from '#/shared/ui'
 
-export const Route = createFileRoute('/')({
-  loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(tasksQueryOptions),
-  component: HomePage,
-  errorComponent: HomeError,
-})
+import { TaskList } from './task-list'
 
-function HomePage() {
+export function HomePage() {
   return (
     <main className="p-8">
       <h1 className="text-4xl font-bold">Tasks</h1>
@@ -22,7 +16,7 @@ function HomePage() {
   )
 }
 
-function HomeError({ error }: ErrorComponentProps) {
+export function HomeError({ error }: ErrorComponentProps) {
   const router = useRouter()
   const queryErrorResetBoundary = useQueryErrorResetBoundary()
 

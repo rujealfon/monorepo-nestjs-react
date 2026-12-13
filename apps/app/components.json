@@ -5,18 +5,18 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles.css",
+    "css": "src/app/styles.css",
     "baseColor": "neutral",
     "cssVariables": true,
     "prefix": ""
   },
   "iconLibrary": "lucide",
   "aliases": {
-    "components": "#/components",
-    "utils": "#/lib/utils",
-    "ui": "#/components/ui",
-    "lib": "#/lib",
-    "hooks": "#/lib/hooks"
+    "components": "#/shared/ui",
+    "utils": "#/shared/lib",
+    "ui": "#/shared/ui",
+    "lib": "#/shared/lib",
+    "hooks": "#/shared/lib"
   },
   "registries": {}
 }
