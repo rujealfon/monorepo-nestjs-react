@@ -6,3 +6,5 @@ allowBuilds:
   esbuild: true
   lightningcss: true
   '@swc/core': false
+  # Install telemetry pulled in by swagger-ui-dist (via @nestjs/swagger).
+  '@scarf/scarf': false

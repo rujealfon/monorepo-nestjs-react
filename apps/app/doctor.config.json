@@ -1,6 +1,6 @@
 {
   "$schema": "https://react.doctor/schema/config.json",
   "ignore": {
-    "files": ["src/routeTree.gen.ts"]
+    "files": ["src/routeTree.gen.ts", "src/lib/api-schema.gen.ts"]
   }
 }

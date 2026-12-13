@@ -1,0 +1,140 @@
+import { readFile } from 'node:fs/promises';
+
+import type { INestApplication } from '@nestjs/common';
+import { NodeAdapter } from '@nestjs/platform-node';
+import { Test } from '@nestjs/testing';
+import request from 'supertest';
+import type { App } from 'supertest/types.js';
+
+import { AppModule } from './../src/app.module.js';
+import { isOpenApiEnabled, setupOpenApi } from './../src/openapi.js';
+
+async function createApp(): Promise<INestApplication<App>> {
+  const moduleFixture = await Test.createTestingModule({
+    imports: [AppModule],
+  }).compile();
+  const app = moduleFixture.createNestApplication<INestApplication<App>>(
+    new NodeAdapter(),
+  );
+  // As main.ts does.
+  if (isOpenApiEnabled(app)) {
+    setupOpenApi(app);
+  }
+  await app.init();
+  return app;
+}
+
+describe('OpenAPI (e2e)', () => {
+  let app: INestApplication<App>;
+
+  beforeAll(async () => {
+    app = await createApp();
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it('serves the document, built from the zod schemas', async () => {
+    const { body: doc } = await request(app.getHttpServer())
+      .get('/openapi.json')
+      .expect(200);
+
+    expect(doc.openapi).toMatch(/^3\./);
+    expect(Object.keys(doc.paths)).toEqual(
+      expect.arrayContaining(['/tasks', '/tasks/{id}', '/openapi.json']),
+    );
+
+    // Named schemas (`.meta({ id })`) are components, referenced with $ref.
+    const ref = (schema: { $ref?: string }) =>
+      schema.$ref?.startsWith('#/components/schemas/')
+        ? doc.components.schemas[schema.$ref.split('/').pop()!]
+        : schema;
+    const bodyOf = (op: any) =>
+      ref(op.requestBody.content['application/json'].schema);
+    expect(Object.keys(doc.components.schemas)).toEqual(
+      expect.arrayContaining(['CreateTask', 'Error', 'Task', 'UpdateTask']),
+    );
+
+    const createBody = bodyOf(doc.paths['/tasks'].post);
+    expect(createBody.properties.name).toMatchObject({
+      type: 'string',
+      minLength: 1,
+      maxLength: 500,
+    });
+    expect(createBody.required).toEqual(['name']);
+    expect(Object.keys(createBody.properties).sort()).toEqual(['done', 'name']);
+
+    const list =
+      doc.paths['/tasks'].get.responses['200'].content['application/json']
+        .schema;
+    expect(list.type).toBe('array');
+    expect(ref(list.items).properties.createdAt).toMatchObject({
+      type: 'string',
+      format: 'date-time',
+    });
+
+    const getOne = doc.paths['/tasks/{id}'].get;
+    expect(Object.keys(getOne.responses).sort()).toEqual(['200', '400', '404']);
+    expect(getOne.parameters).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'id', in: 'path' }),
+      ]),
+    );
+    expect(doc.paths['/tasks/{id}'].delete.responses['204']).toBeDefined();
+
+    const patchBody = bodyOf(doc.paths['/tasks/{id}'].patch);
+    expect(patchBody.minProperties).toBe(1);
+    expect(patchBody.required).toBeUndefined();
+  });
+
+  // The React app imports API types by schema name, so every JSON body must
+  // be a named schema (`.meta({ id })`), not an inline one.
+  it('names every request and response body schema', async () => {
+    const { body: doc } = await request(app.getHttpServer())
+      .get('/openapi.json')
+      .expect(200);
+    const inline: string[] = [];
+    for (const [path, ops] of Object.entries<any>(doc.paths)) {
+      if (path === '/openapi.json') continue;
+      for (const [method, op] of Object.entries<any>(ops)) {
+        const bodies = [
+          ['request', op.requestBody],
+          ...Object.entries<any>(op.responses ?? {}),
+        ];
+        for (const [where, body] of bodies) {
+          const schema = body?.content?.['application/json']?.schema;
+          if (schema && !(schema.$ref ?? schema.items?.$ref)) {
+            inline.push(`${method.toUpperCase()} ${path} ${where}`);
+          }
+        }
+      }
+    }
+    expect(inline).toEqual([]);
+  });
+
+  // The React app generates its types from the committed file.
+  it('matches the committed openapi.json (run `pnpm api-types`)', async () => {
+    const { body: served } = await request(app.getHttpServer())
+      .get('/openapi.json')
+      .expect(200);
+    const committed = JSON.parse(
+      await readFile(`${import.meta.dirname}/../openapi.json`, 'utf8'),
+    );
+    expect(served).toEqual(committed);
+  });
+
+  it('serves the Scalar reference pointing at the document', async () => {
+    const res = await request(app.getHttpServer())
+      .get('/reference')
+      .expect(200);
+    expect(res.headers['content-type']).toMatch(/text\/html/);
+    expect(res.text).toContain('/openapi.json');
+    expect(res.text).toContain('@scalar/api-reference@');
+  });
+
+  it('serves the reference only on GET of its exact path', async () => {
+    await request(app.getHttpServer()).get('/reference/anything').expect(404);
+    await request(app.getHttpServer()).post('/reference').expect(404);
+  });
+});

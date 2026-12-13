@@ -4,11 +4,11 @@ import type { ErrorComponentProps } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
 import { Button } from '#/components/ui/button'
-import { Greeting, greetingQueryOptions } from '#/features/greeting'
+import { TaskList, tasksQueryOptions } from '#/features/tasks'
 
 export const Route = createFileRoute('/')({
   loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(greetingQueryOptions),
+    queryClient.ensureQueryData(tasksQueryOptions),
   component: HomePage,
   errorComponent: HomeError,
 })
@@ -16,8 +16,8 @@ export const Route = createFileRoute('/')({
 function HomePage() {
   return (
     <main className="p-8">
-      <h1 className="text-4xl font-bold">Welcome</h1>
-      <Greeting />
+      <h1 className="text-4xl font-bold">Tasks</h1>
+      <TaskList />
     </main>
   )
 }

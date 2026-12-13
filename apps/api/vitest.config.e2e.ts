@@ -12,7 +12,8 @@ export default defineConfig({
     include: ['**/*.e2e-spec.ts'],
     globalSetup: ['./test/global-setup.ts'],
     // Takes precedence over DATABASE_URL in .env.
-    env: { DATABASE_URL: testDatabaseUrl },
+    // OPENAPI_ENABLED: the OpenAPI suite needs the docs, whatever .env says.
+    env: { DATABASE_URL: testDatabaseUrl, OPENAPI_ENABLED: 'true' },
     // The suites share one database.
     fileParallelism: false,
   },

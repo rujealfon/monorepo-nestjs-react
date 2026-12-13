@@ -1,19 +1,11 @@
-import { existsSync } from 'node:fs';
-
 import pg from 'pg';
-import { DataSource } from 'typeorm';
 
+import { runMigrations } from '../src/database/migrate-database.js';
 import { testDatabaseUrl } from './database-url.js';
 
-const dist = `${import.meta.dirname}/../dist`;
-
-// Recreates the e2e database and applies the built migrations
-// (`test:e2e` runs `nest build` first), the same files production runs.
+// Recreates the e2e database and applies the SQL migrations in drizzle/, the
+// same files the release step runs in production.
 export async function setup() {
-  if (!existsSync(`${dist}/data-source.js`)) {
-    throw new Error('No build found: run the e2e suite with `pnpm test:e2e`');
-  }
-
   let url: URL;
   try {
     url = new URL(testDatabaseUrl);
@@ -43,15 +35,5 @@ export async function setup() {
     await admin.end();
   }
 
-  const dataSource = new DataSource({
-    type: 'postgres',
-    url: testDatabaseUrl,
-    migrations: [`${dist}/database/migrations/*.js`],
-  });
-  await dataSource.initialize();
-  try {
-    await dataSource.runMigrations();
-  } finally {
-    await dataSource.destroy();
-  }
+  await runMigrations(testDatabaseUrl);
 }

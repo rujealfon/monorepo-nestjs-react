@@ -1,0 +1,64 @@
+import { sql } from 'drizzle-orm';
+import {
+  boolean,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+} from 'drizzle-orm/pg-core';
+import {
+  createInsertSchema,
+  createSelectSchema,
+  createUpdateSchema,
+} from 'drizzle-orm/zod';
+import { z } from 'zod';
+
+// The table is the single source of truth: the migration is generated from it
+// and the request schemas below are derived from it.
+export const tasks = pgTable('tasks', {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull(),
+  done: boolean().notNull().default(false),
+  createdAt: timestamp('created_at', { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    // The database's clock, like the defaults: not the app server's.
+    .$onUpdate(() => sql`now()`),
+});
+
+export type Task = typeof tasks.$inferSelect;
+
+const refinements = {
+  name: (schema: z.ZodString) =>
+    schema.trim().min(1).max(500).meta({
+      description: 'Trimmed before the length check, so it cannot be blank.',
+    }),
+};
+
+// Columns the database sets, so a client must not send them. `id` is
+// GENERATED ALWAYS, which the insert and update schemas already leave out.
+const serverManaged = { createdAt: true, updatedAt: true } as const;
+
+// A task as the API sends it: JSON carries the timestamps as ISO strings.
+export const taskResponseSchema = createSelectSchema(tasks, {
+  createdAt: z.iso.datetime(),
+  updatedAt: z.iso.datetime(),
+}).meta({ id: 'Task' });
+
+export const insertTaskSchema = createInsertSchema(tasks, refinements)
+  .omit(serverManaged)
+  .meta({ id: 'CreateTask' });
+export type InsertTask = z.infer<typeof insertTaskSchema>;
+
+export const patchTaskSchema = createUpdateSchema(tasks, refinements)
+  .omit(serverManaged)
+  // An empty patch would only bump updated_at.
+  .refine((patch) => Object.keys(patch).length > 0, {
+    message: 'Send at least one field to update',
+  })
+  // The refine above doesn't reach the OpenAPI document; this does.
+  .meta({ id: 'UpdateTask', minProperties: 1 });
+export type PatchTask = z.infer<typeof patchTaskSchema>;
