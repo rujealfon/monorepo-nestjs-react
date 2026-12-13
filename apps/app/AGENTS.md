@@ -50,14 +50,17 @@ Vitest runs unit tests: `pnpm --filter app test` (or `pnpm turbo test --filter=a
 
 Tailwind v4 is configured in CSS (`@import "tailwindcss"` in `src/styles.css`). There is no `tailwind.config.js`; don't create one. Put theme changes in CSS with `@theme`.
 
-The shadcn theme lives in `src/styles.css`: colour tokens as CSS variables in `:root` (and `.dark`), mapped to utilities in `@theme inline`. Style with the token classes (`bg-primary`, `text-muted-foreground`, `text-destructive`, `border`) rather than raw palette colours such as `slate-500`, so a theme change reaches every screen. Merge class names with `cn` (from the `cn` package, re-exported by `#/lib/utils`).
+The shadcn theme lives in `src/styles.css`: colour tokens as CSS variables in `:root`, mapped to utilities in `@theme inline`. Style with the token classes (`bg-primary`, `text-muted-foreground`, `text-destructive`, `border`) rather than raw palette colours such as `slate-500`, so a theme change reaches every screen. Merge class names with `cn`: import it from the `cn` package (`import { cn } from 'cn'`), as the shadcn CLI writes it for this style. `src/lib/utils.ts` re-exports it only because `components.json`'s `utils` alias must resolve for registry items that import from there.
+
+`.dark` tokens and the `dark:` variant are defined, but nothing sets the `.dark` class yet, so dark mode is not wired up.
 
 ## UI components
 
 `src/components/ui/` holds [shadcn/ui](https://ui.shadcn.com) components, built on Base UI (`@base-ui/react`, not Radix), style `base-nova`, configured in `components.json`. They are our code once added: edit them freely.
 
 - Add one with the pinned CLI, from `apps/app`: `pnpm exec shadcn add <name>`, then `pnpm format` (the CLI writes semicolons and double quotes). Check what it changed in `package.json`, and don't let it overwrite a component you have edited without reviewing the diff.
-- Don't run `shadcn init`: it is interactive and the project is already set up by hand (`components.json`, `src/styles.css`, `src/lib/utils.ts`).
+- Don't run `shadcn init`: the project is already set up by hand (`components.json`, `src/styles.css`, `src/lib/utils.ts`) and init would overwrite them (it also kept prompting here despite non-interactive flags).
+- Only primitives belong in `components/ui/`. A block (a multi-component item such as `login-form`) holds page logic: move it into the feature that owns it, `src/features/<name>/components/`. Hooks the CLI adds land in `src/lib/hooks/` (the `hooks` alias).
 - Base UI's API differs from Radix: `Checkbox` reports changes with `onCheckedChange(checked)`, not `onChange(event)`, and composition uses a `render` prop, not `asChild`. Check the installed `@base-ui/react` types before copying Radix-based examples.
 - `Button` defaults to `type="button"`; pass `type="submit"` for form submits. Variants are `default`, `outline`, `secondary`, `ghost`, `destructive` and `link`.
 
