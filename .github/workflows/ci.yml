@@ -51,8 +51,8 @@ jobs:
       - name: Check generated API types are current
         run: |
           pnpm api-types
-          test -z "$(git status --porcelain -- apps/api/openapi.json apps/app/src/lib/api-schema.gen.ts)" \
-            || { git status --short -- apps/api/openapi.json apps/app/src/lib/api-schema.gen.ts; echo "::error::Generated API types are stale: run 'pnpm api-types' and commit the result."; exit 1; }
+          test -z "$(git status --porcelain -- apps/api/openapi.json apps/app/src/shared/api/api-schema.gen.ts)" \
+            || { git status --short -- apps/api/openapi.json apps/app/src/shared/api/api-schema.gen.ts; echo "::error::Generated API types are stale: run 'pnpm api-types' and commit the result."; exit 1; }
       # Advisory for now: reports React issues without failing the check.
       # Last, so a tool crash cannot skip the required checks above.
       - run: pnpm react-doctor -- --blocking none

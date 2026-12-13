@@ -1,5 +1,5 @@
-import { ApiError, apiFetch } from '#/lib/api-client'
-import type { CreateTask, Task, UpdateTask } from '#/lib/api-types'
+import { ApiError, apiFetch } from '#/shared/api'
+import type { CreateTask, Task, UpdateTask } from '#/shared/api'
 
 import { parseTask } from './get-tasks'
 

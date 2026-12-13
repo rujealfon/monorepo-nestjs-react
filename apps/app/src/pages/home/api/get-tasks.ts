@@ -1,9 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 
-import { apiFetch } from '#/lib/api-client'
-import type { Exact, Task } from '#/lib/api-types'
-
-export type { Task }
+import { apiFetch } from '#/shared/api'
+import type { Exact, Task } from '#/shared/api'
 
 /**
  * Checks a task from the API and returns it as `Task`, keeping only its known

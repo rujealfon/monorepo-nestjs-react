@@ -1,9 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { Task, UpdateTask } from '#/lib/api-types'
+import type { Task, UpdateTask } from '#/shared/api'
 
-import { tasksQueryOptions } from '../api/get-tasks'
-import { createTask, deleteTask, updateTask } from '../api/task-mutations'
+import { tasksQueryOptions } from './get-tasks'
+import { createTask, deleteTask, updateTask } from './task-mutations'
 
 // Every mutation refetches the list when it settles, so the page shows what
 // the database holds, including after a failure.

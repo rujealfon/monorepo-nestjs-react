@@ -18,8 +18,8 @@
   },
   "ignorePatterns": [
     "dist/**",
-    "src/routeTree.gen.ts",
-    "src/lib/api-schema.gen.ts"
+    "src/app/routeTree.gen.ts",
+    "src/shared/api/api-schema.gen.ts"
   ],
   "rules": {
     "eslint/no-case-declarations": "error",
@@ -72,11 +72,22 @@
     "shadcn/no-raw-colors": "error",
     "shadcn/no-unknown-classes": "error",
     "shadcn/no-arbitrary-values": "error",
-    "shadcn/no-inline-styles": "error"
+    "shadcn/no-inline-styles": "error",
+    "eslint/no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["#/shared/*/**"],
+            "message": "Import a shared segment through its public API (#/shared/ui, #/shared/api, #/shared/lib). Steiger checks slices but not Shared's segments."
+          }
+        ]
+      }
+    ]
   },
   "overrides": [
     {
-      "files": ["src/components/ui/**"],
+      "files": ["src/shared/ui/**"],
       "rules": {
         "shadcn/no-arbitrary-values": "off"
       }

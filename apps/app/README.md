@@ -9,34 +9,34 @@ Run from the repo root (`pnpm dev` starts this app and the API together), or for
 ```bash
 pnpm --filter app dev               # http://localhost:5173
 pnpm --filter app build
-pnpm --filter app lint
+pnpm --filter app lint             # oxlint + Steiger (FSD structure)
 pnpm --filter app format            # oxfmt + oxlint --fix
 pnpm --filter app check-types
 pnpm --filter app test            # Vitest unit tests
-pnpm --filter app generate-routes   # regenerate src/routeTree.gen.ts
+pnpm --filter app generate-routes   # regenerate src/app/routeTree.gen.ts
 ```
 
 ## Structure
 
-- `src/app/` — composition root: Query client, router and mount.
-- `src/features/<name>/` — vertical feature slices, each with `api/`, `components/`, `hooks/` and a public `index.ts`.
-- `src/components/ui/` — shared, business-free UI primitives.
-- `src/lib/` — cross-cutting helpers such as the HTTP client.
-- `src/routes/` — thin route files that compose features.
+The app follows [Feature-Sliced Design](https://feature-sliced.design) v2.1, starting with pages (the `feature-sliced-design` agent skill is installed in the repo):
 
-Import across folders with `#/...` (the `#/*` import map in `package.json`); use relative imports inside a feature, and import other features only through their `index.ts`.
+- `src/app/` — composition root: Query client, router, global styles, and `routes/` (thin TanStack Router route files).
+- `src/pages/<name>/` — one slice per screen, owning its UI (`ui/`), data fetching and mutations (`api/`) and logic, with a public `index.ts`.
+- `src/shared/` — business-free infrastructure: `ui/` (shadcn/ui kit), `api/` (HTTP client, generated API types), `lib/`.
+
+Layers import only downward (`app` → `pages` → `shared`), across slices only through their `index.ts`, with `#/...` (the `#/*` import map in `package.json`). [Steiger](https://github.com/feature-sliced/steiger) checks this as part of `lint`. Add a `features/` or `entities/` layer only once code is genuinely reused.
 
 ## Data fetching
 
-Server state lives in [TanStack Query](https://tanstack.com/query). Queries are `queryOptions(...)` in `features/<name>/api/` with the feature name as the first key segment. Route loaders prefetch with `ensureQueryData` on `context.queryClient`, and components read it with `useSuspenseQuery`. Call the API through `apiFetch` from `#/lib/api-client` using relative `/api/...` URLs, passing a `parse` function that validates the response body.
+Server state lives in [TanStack Query](https://tanstack.com/query). Queries are `queryOptions(...)` in the page's `api/` segment (`pages/<name>/api/`) with the API resource as the first key segment. Route loaders prefetch with `ensureQueryData` on `context.queryClient`, and components read it with `useSuspenseQuery`. Call the API through `apiFetch` from `#/shared/api` using relative `/api/...` URLs, passing a `parse` function that validates the response body.
 
 ## State management
 
-Shareable UI state belongs in router search params, and everything else stays local until it genuinely needs to be shared. For client-only state shared by unrelated components, add [Zustand](https://zustand.docs.pmnd.rs/) with the first store: put app-wide stores in `src/lib/stores/`, feature-scoped ones in `src/features/<name>/store.ts`, and never duplicate Query data in a store.
+Shareable UI state belongs in router search params, and everything else stays local until it genuinely needs to be shared. For client-only state shared by unrelated components, add [Zustand](https://zustand.docs.pmnd.rs/) with the first store: put a page's store in its `model/` segment and an app-wide one in `src/app/`, and never duplicate Query data in a store.
 
 ## Routing
 
-Each file in `src/routes/` is a route; `src/routes/__root.tsx` is the layout around all of them. The router plugin regenerates `src/routeTree.gen.ts` while `vite dev` or `vite build` runs. Don't edit that file by hand. See the [routing docs](https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing).
+Each file in `src/app/routes/` is a route (set in `tsr.config.json`); `src/app/routes/__root.tsx` is the layout around all of them. The router plugin regenerates `src/app/routeTree.gen.ts` while `vite dev` or `vite build` runs. Don't edit that file by hand. See the [routing docs](https://tanstack.com/router/latest/docs/framework/react/routing/file-based-routing).
 
 ## Calling the API
 
@@ -44,4 +44,4 @@ Use relative `/api/...` URLs. In dev, Vite proxies `/api/*` to the NestJS API at
 
 ## Styling
 
-Tailwind v4 is configured in CSS: see `src/styles.css`. There is no `tailwind.config.js`.
+Tailwind v4 is configured in CSS: see `src/app/styles.css`. There is no `tailwind.config.js`.

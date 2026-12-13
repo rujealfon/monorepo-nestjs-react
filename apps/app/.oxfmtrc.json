@@ -6,14 +6,14 @@
   "printWidth": 80,
   "sortPackageJson": false,
   "sortTailwindcss": {
-    "stylesheet": "src/styles.css"
+    "stylesheet": "src/app/styles.css"
   },
   "sortImports": true,
   "ignorePatterns": [
     "package-lock.json",
     "pnpm-lock.yaml",
     "yarn.lock",
-    "src/routeTree.gen.ts",
-    "src/lib/api-schema.gen.ts"
+    "src/app/routeTree.gen.ts",
+    "src/shared/api/api-schema.gen.ts"
   ]
 }
