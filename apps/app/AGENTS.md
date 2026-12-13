@@ -20,6 +20,13 @@ The app has no `features/`, `entities/` or `widgets/` layer. Add one only when t
 
 Route files stay thin: a route file in `src/app/routes/` declares the route (`createFileRoute`, `loader`, `component`, `errorComponent`) and takes everything else from a page's public API.
 
+Route code splitting depends on `"sideEffects": ["*.css"]` in `package.json`. TanStack's `autoCodeSplitting` moves `component` and `errorComponent` into a lazy route chunk, but the `loader` stays in the entry chunk. Because a page's `index.ts` exports both the loader's query and the page UI, the bundler can only leave the UI out of the entry chunk if it knows our modules have no side effects. Without this setting, every page ships in the main bundle. Two rules follow from it:
+
+- Keep modules free of import-time side effects. Put setup code in `src/app/main.tsx`, or in a function that something calls.
+- If a file must run on a bare import (`import './polyfill'`), add its path to `sideEffects`, or the production build silently drops it.
+
+After changing routes or page exports, check that `pnpm --filter app build` lists a chunk per page next to `index-*.js`.
+
 Import across slices and layers with `#/...` (the `#/*` import map in `package.json`), and only through a public API: `#/pages/home`, `#/shared/ui`, `#/shared/api`, never a file inside them. Inside a slice or segment, use relative imports. A layer imports only from layers below it (`app` → `pages` → `shared`), and one page never imports another. If two pages need the same code, keeping a copy in each is allowed; move it down only when the extraction rule holds.
 
 Steiger, the FSD linter, enforces the layer, slice and public-API rules. Steiger does not check Shared's segments, so an oxlint `no-restricted-imports` rule in `.oxlintrc.json` rejects `#/shared/<segment>/<file>` imports. It runs as part of `pnpm --filter app lint`, is configured in `steiger.config.ts`, and is pinned exactly because it is still 0.x. Fix what it reports rather than disabling the rule. If you do have to break a rule, do it deliberately and add a comment explaining why.
