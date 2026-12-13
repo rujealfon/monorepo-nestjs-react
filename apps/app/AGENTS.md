@@ -29,7 +29,7 @@ After changing routes or page exports, check that `pnpm --filter app build` list
 
 Import across slices and layers with `#/...` (the `#/*` import map in `package.json`), and only through a public API: `#/pages/home`, `#/shared/ui`, `#/shared/api`, never a file inside them. Inside a slice or segment, use relative imports. A layer imports only from layers below it (`app` → `pages` → `shared`), and one page never imports another. If two pages need the same code, keeping a copy in each is allowed; move it down only when the extraction rule holds.
 
-Steiger, the FSD linter, enforces the layer, slice and public-API rules. Steiger does not check Shared's segments, so an oxlint `no-restricted-imports` rule in `.oxlintrc.json` rejects `#/shared/<segment>/<file>` imports. It runs as part of `pnpm --filter app lint`, is configured in `steiger.config.ts`, and is pinned exactly because it is still 0.x. Fix what it reports rather than disabling the rule. If you do have to break a rule, do it deliberately and add a comment explaining why.
+Steiger, the FSD linter, enforces the layer, slice and public-API rules. Steiger does not check Shared's segments, so an oxlint `no-restricted-imports` rule in `.oxlintrc.json` rejects `#/shared/<segment>/<file>` imports outside `src/shared/`. It runs as part of `pnpm --filter app lint`, is configured in `steiger.config.ts`, and is pinned exactly because it is still 0.x. Fix what it reports rather than disabling the rule. If you do have to break a rule, do it deliberately and add a comment explaining why.
 
 ## Routing
 
@@ -74,6 +74,7 @@ The shadcn theme lives in `src/app/styles.css`: colour tokens as CSS variables i
 
 - Add one with the pinned CLI, from `apps/app`: `pnpm exec shadcn add <name>`, then export it from `src/shared/ui/index.ts` (oxlint rejects `#/shared/ui/<file>` imports) and run `pnpm format` (the CLI writes semicolons and double quotes). Check what it changed in `package.json`, and don't let it overwrite a component you have edited without reviewing the diff.
 - Don't run `shadcn init`: the project is already set up by hand (`components.json`, `src/app/styles.css`, `src/shared/lib/index.ts`) and init would overwrite them (it also kept prompting here despite non-interactive flags).
+- Components the CLI adds import each other and their hooks by file (`#/shared/ui/button.tsx`, `#/shared/lib/use-mobile.ts`). Leave those imports as written: the `no-restricted-imports` rule is off under `src/shared/**`, because segments inside Shared may import each other's files. It still applies everywhere else.
 - Only primitives belong in `shared/ui/`. A block (a multi-component item such as `login-form`) holds page logic: move it into the `ui/` segment of the page that uses it, `src/pages/<name>/ui/`. Hooks the CLI adds land in `src/shared/lib/` (the `hooks` alias); export them from its `index.ts`.
 - Base UI's API differs from Radix: `Checkbox` reports changes with `onCheckedChange(checked)`, not `onChange(event)`, and composition uses a `render` prop, not `asChild`. Check the installed `@base-ui/react` types before copying Radix-based examples.
 - `Button` defaults to `type="button"`; pass `type="submit"` for form submits. Variants are `default`, `outline`, `secondary`, `ghost`, `destructive` and `link`.

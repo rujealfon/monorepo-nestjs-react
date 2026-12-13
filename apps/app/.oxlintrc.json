@@ -91,6 +91,12 @@
       "rules": {
         "shadcn/no-arbitrary-values": "off"
       }
+    },
+    {
+      "files": ["src/shared/**"],
+      "rules": {
+        "eslint/no-restricted-imports": "off"
+      }
     }
   ]
 }
