@@ -4,7 +4,7 @@ import { HomeError, HomePage, tasksQueryOptions } from '#/pages/home'
 
 export const Route = createFileRoute('/')({
   loader: ({ context: { queryClient } }) =>
-    queryClient.ensureQueryData(tasksQueryOptions),
+    queryClient.query({ ...tasksQueryOptions, staleTime: 'static' }),
   component: HomePage,
   errorComponent: HomeError,
 })

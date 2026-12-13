@@ -28,7 +28,7 @@ Layers import only downward (`app` → `pages` → `shared`), across slices only
 
 ## Data fetching
 
-Server state lives in [TanStack Query](https://tanstack.com/query). Queries are `queryOptions(...)` in the page's `api/` segment (`pages/<name>/api/`) with the API resource as the first key segment. Route loaders prefetch with `ensureQueryData` on `context.queryClient`, and components read it with `useSuspenseQuery`. Call the API through `apiFetch` from `#/shared/api` using relative `/api/...` URLs, passing a `parse` function that validates the response body.
+Server state lives in [TanStack Query](https://tanstack.com/query). Queries are `queryOptions(...)` in the page's `api/` segment (`pages/<name>/api/`) with the API resource as the first key segment. Route loaders load data with `context.queryClient.query({ ...queryOptions, staleTime: 'static' })`, which reuses cached data and fetches only when nothing is cached. Components read it with `useSuspenseQuery`, which refreshes stale data in the background. Call the API through `apiFetch` from `#/shared/api` using relative `/api/...` URLs, passing a `parse` function that validates the response body.
 
 ## State management
 
