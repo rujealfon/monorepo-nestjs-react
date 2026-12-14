@@ -43,6 +43,9 @@
 #    512 MB swap partition).
 #
 # Stdout carries only the recipe JSON; progress goes to stderr.
+#
+# create needs flyctl 0.5.33 or newer: earlier builds cannot parse the Sprites 2 API's
+# service responses.
 set -euo pipefail
 
 phase="${1:?usage: sprites.sh <create|suspend|resume|destroy>}"
@@ -52,6 +55,10 @@ die() { log "error: $*"; exit 1; }
 recipe_id="sprites"
 default_org="ruje-alfon-856-sprites-2"
 default_orca_version="1.4.256"
+# The Sprites 2 API changed its service responses with flyctl 0.5.33: older builds fail to
+# register a service with "the Sprites API ended the stream without a result", and cannot
+# even parse `sprites services list`.
+minimum_fly_version="0.5.33"
 remote_home="/home/sprite"
 serve_script="${remote_home}/.orca-serve.sh"
 awake_script="${remote_home}/.orca-keep-awake.sh"
@@ -99,6 +106,19 @@ need_fly() {
     || die "flyctl is not on PATH or at ~/.fly/bin/flyctl (install it from https://fly.io/docs/flyctl/install, then run fly auth login)"
 }
 need_node() { command -v node >/dev/null 2>&1 || die "node is not on PATH; the recipe uses it to read and write JSON"; }
+
+# check_fly_version: create only. Failing here beats a cryptic stream error three steps in.
+check_fly_version() {
+  local v major minor patch
+  v="$("$fly_bin" version 2>/dev/null | head -n 1 | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -n 1 || true)"
+  [ -n "$v" ] || { log "warning: could not read the flyctl version; this recipe needs ${minimum_fly_version} or newer"; return 0; }
+  IFS=. read -r major minor patch <<<"$v"
+  if [ "$major" -gt 0 ] || [ "$minor" -gt 5 ] \
+    || { [ "$minor" -eq 5 ] && [ "$patch" -ge 33 ]; }; then
+    return 0
+  fi
+  die "flyctl ${v} cannot register a Sprite service on the Sprites 2 API (it fails with \"the Sprites API ended the stream without a result\"). Upgrade to ${minimum_fly_version} or newer (brew upgrade flyctl, or fly version update) and run create again"
+}
 
 # fly sprites exec --env splits on commas, so a value carrying one would arrive corrupted.
 comma_free() { case "$2" in *,*) return 1 ;; esac; }
@@ -811,6 +831,7 @@ swapon --show' >&2 \
 create() {
   need_fly
   need_node
+  check_fly_version
   resolve_org
   resolve_keep_awake
   log "using the Sprites organization ${org}"

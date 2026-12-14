@@ -30,7 +30,8 @@ Run a task for one app with a filter, e.g. `pnpm turbo dev --filter=api`.
 [`orca.yaml`](orca.yaml) offers Orca's Run on → Per-Workspace Environment → Sprites, which
 runs the workspace on a Fly.io Sprite (the Sprites 2 beta, driven with `fly sprites`) and
 installs Node, the pinned pnpm and Postgres 18 there; see
-[`scripts/orca-vm/sprites.sh`](scripts/orca-vm/sprites.sh).
+[`scripts/orca-vm/sprites.sh`](scripts/orca-vm/sprites.sh). Creating one needs flyctl
+0.5.33 or newer: older builds cannot register a service on the Sprites 2 API.
 
 The Sprite runs its own Postgres 18 — role, password and database `app` on
 127.0.0.1:5432, matching `compose.yaml` — because `docker compose` cannot run there. The
