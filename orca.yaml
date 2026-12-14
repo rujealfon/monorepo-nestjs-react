@@ -1,0 +1,19 @@
+# Orca workspace configuration.
+#
+# Run on → Per-Workspace Environment → Sprites (monorepo-nestjs-react). It runs the same
+# phases as the installed Fly.io Sprites plugin's recipe, driven with `fly sprites` (the
+# Sprites 2 public beta), then installs Node and the pinned pnpm and parks origin until you
+# sign Git in on the Sprite; see scripts/orca-vm/sprites.sh.
+environmentRecipes:
+  - id: sprites
+    name: Sprites (monorepo-nestjs-react)
+    create: ./scripts/orca-vm/sprites.sh create
+    suspend: ./scripts/orca-vm/sprites.sh suspend
+    resume: ./scripts/orca-vm/sprites.sh resume
+    destroy: ./scripts/orca-vm/sprites.sh destroy
+    timeoutSeconds:
+      create: 1800
+      suspend: 180
+      resume: 600
+      destroy: 180
+    passEnv: ['SPRITES_*', FLY_ACCESS_TOKEN, FLY_API_TOKEN, ORCA_PORT, XDG_CONFIG_HOME]
