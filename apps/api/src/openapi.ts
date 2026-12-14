@@ -2,14 +2,9 @@ import type { INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { OpenAPIObject } from '@nestjs/swagger';
-import { apiReference } from '@scalar/nestjs-api-reference';
 
 export const openApiDocumentPath = '/openapi.json';
 export const apiReferencePath = '/reference';
-
-// The Scalar bundle the reference page loads from jsDelivr. Pinned, so the page
-// doesn't change under us; bump it on purpose.
-const scalarCdn = 'https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.88.0';
 
 /**
  * Whether to serve the docs: OPENAPI_ENABLED when it is set, otherwise
@@ -58,28 +53,20 @@ export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
 }
 
 /**
- * Serves the OpenAPI document at /openapi.json and a Scalar API reference at
- * /reference. Call before `app.listen()`.
+ * Serves the Swagger UI at /reference and the OpenAPI document at
+ * /openapi.json. Call before `app.listen()`.
+ *
+ * Swagger UI's assets are read from `swagger-ui-dist` in `node_modules` and
+ * served under /reference, so the page loads nothing from a CDN.
  */
 export function setupOpenApi(app: INestApplication): void {
   // Built now, not on the first request, so a schema that can't be converted
   // stops the app at boot instead of answering 500 later.
   const document = buildOpenApiDocument(app);
 
-  SwaggerModule.setup('openapi', app, document, {
-    ui: false,
-    raw: ['json'],
+  SwaggerModule.setup(apiReferencePath.slice(1), app, document, {
     jsonDocumentUrl: openApiDocumentPath,
+    raw: ['json'],
+    customSiteTitle: 'API reference',
   });
-
-  // A GET route on the exact path. app.use() would answer every method and
-  // every subpath (/reference/anything) with this page.
-  app.getHttpAdapter().get(
-    apiReferencePath,
-    apiReference({
-      url: openApiDocumentPath,
-      cdn: scalarCdn,
-      pageTitle: 'API reference',
-    }),
-  );
 }

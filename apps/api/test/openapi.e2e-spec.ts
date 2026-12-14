@@ -124,13 +124,18 @@ describe('OpenAPI (e2e)', () => {
     expect(served).toEqual(committed);
   });
 
-  it('serves the Scalar reference pointing at the document', async () => {
+  it('serves the Swagger UI reference for the document', async () => {
     const res = await request(app.getHttpServer())
       .get('/reference')
       .expect(200);
     expect(res.headers['content-type']).toMatch(/text\/html/);
-    expect(res.text).toContain('/openapi.json');
-    expect(res.text).toContain('@scalar/api-reference@');
+    expect(res.text).toContain('swagger-ui.css');
+    expect(res.text).toContain('swagger-ui-init.js');
+    // The page loads swagger-ui-dist from node_modules, not a CDN.
+    expect(res.text).not.toMatch(/jsdelivr|scalar/i);
+    await request(app.getHttpServer())
+      .get('/reference/swagger-ui.css')
+      .expect(200);
   });
 
   it('serves the reference only on GET of its exact path', async () => {
