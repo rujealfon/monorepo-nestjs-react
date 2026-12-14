@@ -8,3 +8,6 @@ allowBuilds:
   '@swc/core': false
   # Install telemetry pulled in by swagger-ui-dist (via @nestjs/swagger).
   '@scarf/scarf': false
+
+catalog:
+  typescript: ^6.0.2

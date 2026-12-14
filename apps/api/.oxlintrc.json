@@ -9,6 +9,7 @@
   },
   "rules": {
     "typescript/no-explicit-any": "off",
+    "typescript/no-deprecated": "error",
     "typescript/no-floating-promises": "error",
     "import/consistent-type-specifier-style": "error",
     "import/first": "error",

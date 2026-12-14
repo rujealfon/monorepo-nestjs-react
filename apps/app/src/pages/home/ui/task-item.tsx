@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 
 import type { Task } from '#/shared/api'
 import { Button, Checkbox, Input, Label } from '#/shared/ui'
@@ -20,7 +20,7 @@ export function TaskItem({ task }: { task: Task }) {
   const busy = updateTask.isPending || deleteTask.isPending
   const error = updateTask.error ?? deleteTask.error
 
-  function handleRename(event: FormEvent<HTMLFormElement>) {
+  function handleRename(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = draft?.trim() ?? ''
     if (name === '' || name === task.name) {
