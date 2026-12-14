@@ -30,7 +30,7 @@
       "schema": "public",
       "table": "tasks",
       "name": "id",
-      "type": "integer",
+      "type": "bigint",
       "typeSchema": null,
       "notNull": true,
       "dimensions": 0,
@@ -42,7 +42,7 @@
         "increment": "1",
         "startWith": "1",
         "minValue": "1",
-        "maxValue": "2147483647",
+        "maxValue": "9223372036854775807",
         "cache": 1,
         "cycle": false
       },
@@ -107,6 +107,13 @@
       "columns": ["id"],
       "nameExplicit": false,
       "entityType": "pks"
+    },
+    {
+      "schema": "public",
+      "table": "tasks",
+      "name": "tasks_name_length",
+      "value": "char_length(btrim(\"name\")) between 1 and 500",
+      "entityType": "checks"
     }
   ]
 }

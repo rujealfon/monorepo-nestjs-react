@@ -1,7 +1,8 @@
 import { sql } from 'drizzle-orm';
 import {
+  bigint,
   boolean,
-  integer,
+  check,
   pgTable,
   text,
   timestamp,
@@ -15,19 +16,34 @@ import { z } from 'zod';
 
 // The table is the single source of truth: the migration is generated from it
 // and the request schemas below are derived from it.
-export const tasks = pgTable('tasks', {
-  id: integer().primaryKey().generatedAlwaysAsIdentity(),
-  name: text().notNull(),
-  done: boolean().notNull().default(false),
-  createdAt: timestamp('created_at', { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-  updatedAt: timestamp('updated_at', { withTimezone: true })
-    .notNull()
-    .defaultNow()
-    // The database's clock, like the defaults: not the app server's.
-    .$onUpdate(() => sql`now()`),
-});
+export const tasks = pgTable(
+  'tasks',
+  {
+    // `bigint` so the id never runs out; mode 'number' keeps it a JS number,
+    // exact up to Number.MAX_SAFE_INTEGER (2^53 - 1).
+    id: bigint({ mode: 'number' }).primaryKey().generatedAlwaysAsIdentity(),
+    name: text().notNull(),
+    done: boolean().notNull().default(false),
+    createdAt: timestamp('created_at', { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      // The database's clock, like the defaults: not the app server's.
+      .$onUpdate(() => sql`now()`),
+  },
+  (t) => [
+    // A backstop for writes that skip the API (scripts, psql, Studio). It is
+    // looser than the `name` refinement below: btrim() strips only spaces and
+    // char_length() counts code points, not UTF-16 units. Anything the API
+    // accepts also passes it.
+    check(
+      'tasks_name_length',
+      sql`char_length(btrim(${t.name})) between 1 and 500`,
+    ),
+  ],
+);
 
 export type Task = typeof tasks.$inferSelect;
 

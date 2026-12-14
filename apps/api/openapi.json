@@ -72,11 +72,11 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "description": "A positive integer, at most 2147483647",
+            "description": "A positive integer, at most 9007199254740991",
             "schema": {
               "type": "string",
-              "pattern": "^[1-9]\\d{0,9}$",
-              "description": "A positive integer, at most 2147483647"
+              "pattern": "^[1-9]\\d{0,15}$",
+              "description": "A positive integer, at most 9007199254740991"
             }
           }
         ],
@@ -123,11 +123,11 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "description": "A positive integer, at most 2147483647",
+            "description": "A positive integer, at most 9007199254740991",
             "schema": {
               "type": "string",
-              "pattern": "^[1-9]\\d{0,9}$",
-              "description": "A positive integer, at most 2147483647"
+              "pattern": "^[1-9]\\d{0,15}$",
+              "description": "A positive integer, at most 9007199254740991"
             }
           }
         ],
@@ -184,11 +184,11 @@
             "name": "id",
             "required": true,
             "in": "path",
-            "description": "A positive integer, at most 2147483647",
+            "description": "A positive integer, at most 9007199254740991",
             "schema": {
               "type": "string",
-              "pattern": "^[1-9]\\d{0,9}$",
-              "description": "A positive integer, at most 2147483647"
+              "pattern": "^[1-9]\\d{0,15}$",
+              "description": "A positive integer, at most 9007199254740991"
             }
           }
         ],
@@ -251,8 +251,8 @@
         "properties": {
           "id": {
             "type": "integer",
-            "minimum": -2147483648,
-            "maximum": 2147483647
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
           },
           "name": {
             "type": "string"
