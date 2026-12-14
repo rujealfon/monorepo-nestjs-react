@@ -1,10 +1,13 @@
 import { INestApplication } from '@nestjs/common';
+import { getDrizzleToken } from '@nestjs/drizzle';
 import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 
 import { AppModule } from './../src/app.module.js';
+import type { Database } from './../src/database/database.js';
+import { tasks } from './../src/tasks/tasks.schema.js';
 
 describe('Tasks (e2e)', () => {
   let app: INestApplication<App>;
@@ -75,9 +78,27 @@ describe('Tasks (e2e)', () => {
   it('rejects an invalid id with 400', async () => {
     await request(app.getHttpServer()).get('/tasks/abc').expect(400);
     await request(app.getHttpServer()).get('/tasks/0').expect(400);
-    await request(app.getHttpServer()).get('/tasks/99999999999').expect(400);
+    await request(app.getHttpServer())
+      .get('/tasks/9007199254740992')
+      .expect(400);
     await request(app.getHttpServer()).get('/tasks/0x10').expect(400);
     await request(app.getHttpServer()).get('/tasks/1e1').expect(400);
+  });
+
+  it('looks up ids past the 32-bit range instead of rejecting them', async () => {
+    await request(app.getHttpServer()).get('/tasks/2147483648').expect(404);
+    await request(app.getHttpServer())
+      .get('/tasks/9007199254740991')
+      .expect(404);
+  });
+
+  it('enforces the name length in the database, not only in the API', async () => {
+    const db = app.get<Database>(getDrizzleToken());
+    for (const name of ['', '   ', 'x'.repeat(501)]) {
+      await expect(db.insert(tasks).values({ name })).rejects.toMatchObject({
+        cause: { constraint: 'tasks_name_length' },
+      });
+    }
   });
 
   it('rejects an empty patch with 400', async () => {

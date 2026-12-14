@@ -165,7 +165,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A positive integer, at most 2147483647 */
+                /** @description A positive integer, at most 9007199254740991 */
                 id: string;
             };
             cookie?: never;
@@ -206,7 +206,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A positive integer, at most 2147483647 */
+                /** @description A positive integer, at most 9007199254740991 */
                 id: string;
             };
             cookie?: never;
@@ -245,7 +245,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                /** @description A positive integer, at most 2147483647 */
+                /** @description A positive integer, at most 9007199254740991 */
                 id: string;
             };
             cookie?: never;
