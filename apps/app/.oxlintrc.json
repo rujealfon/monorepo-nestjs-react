@@ -63,6 +63,7 @@
         "ignoreParameters": true
       }
     ],
+    "typescript/no-deprecated": "error",
     "typescript/no-namespace": "error",
     "typescript/no-unnecessary-condition": "error",
     "typescript/no-unnecessary-type-assertion": "error",
