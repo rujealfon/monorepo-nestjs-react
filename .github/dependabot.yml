@@ -1,0 +1,33 @@
+# Weekly dependency updates. Commit messages get a Conventional Commits prefix
+# so Dependabot's PR titles pass commitlint and the `pr-title` check:
+# `build(deps): bump …` for dependencies, `build(deps-dev): bump …` for
+# devDependencies, `ci(deps): bump …` for GitHub Actions. `build` and `ci` do
+# not trigger a semantic-release bump.
+#
+# Each update is its own PR (no grouping), so a breaking bump is easy to spot
+# and revert.
+version: 2
+updates:
+  # pnpm workspace: the root lockfile plus each app's package.json. Shared
+  # versions in the `catalog:` of pnpm-workspace.yaml are updated there.
+  - package-ecosystem: npm
+    directories:
+      - /
+      - /apps/*
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    commit-message:
+      prefix: build
+      prefix-development: build
+      include: scope
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: ci
+      include: scope
