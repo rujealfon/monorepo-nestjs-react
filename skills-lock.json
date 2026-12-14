@@ -1,5 +1,13 @@
 {
   "skills": {
+    "drizzle": {
+      "commit": "f163324decffcc67b47c6f3dda43ca7bb5aaec49",
+      "computedHash": "c91331769b0cf9a9f5592d9ea5cf0998fdfcd81c4ed1fb0d8784ada819a797e9",
+      "ref": "v1.0.0-rc.6",
+      "skillPath": "drizzle-kit/skills/drizzle/SKILL.md",
+      "source": "drizzle-team/drizzle-orm",
+      "sourceType": "github"
+    },
     "feature-sliced-design": {
       "commit": "0707f9e409bffaec0a1e8ae7ed7e629b03b981c0",
       "computedHash": "1e0cac31c1e579545f055b6585ada1a3d75ee5ed91052addc6e9a49ec63d674b",
@@ -47,6 +55,13 @@
       "computedHash": "8fe4c16f00372cb49e98296db2eb029b473065a83492062e781004f9eccc17d5",
       "skillPath": "plugins/nestjs/skills/nestjs-testing/SKILL.md",
       "source": "nestjs/agent-skills",
+      "sourceType": "github"
+    },
+    "postgres-best-practices": {
+      "commit": "ee947cd12621396d9d77f3d85746ab3196113164",
+      "computedHash": "e65bc46dca876208b2f1d4366e739101a06acd9f0272a742a7f0046c182accfc",
+      "skillPath": "skills/postgres-best-practices/SKILL.md",
+      "source": "neondatabase/postgres-skills",
       "sourceType": "github"
     },
     "react-doctor": {
