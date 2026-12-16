@@ -5,7 +5,7 @@
     "type": "git",
     "url": "git+https://github.com/rujealfon/monorepo-nestjs-react.git"
   },
-  "packageManager": "pnpm@11.28.5",
+  "packageManager": "pnpm@12.29.0",
   "engines": {
     "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
   },
