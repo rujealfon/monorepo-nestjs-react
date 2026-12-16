@@ -1,6 +1,7 @@
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+import { coverageSources } from './test/coverage-sources.js';
 import { testDatabaseUrl } from './test/database-url.js';
 
 export default defineConfig({
@@ -16,5 +17,15 @@ export default defineConfig({
     env: { DATABASE_URL: testDatabaseUrl, OPENAPI_ENABLED: 'true' },
     // The suites share one database.
     fileParallelism: false,
+    // Separate from the unit report in coverage/, which a unit run clears.
+    coverage: {
+      provider: 'v8',
+      reportsDirectory: './coverage-e2e',
+      ...coverageSources,
+      reporter: ['text', 'html'],
+      // CI fails below these. They sit a few points under the measured values
+      // so small changes don't trip them; see the root AGENTS.md.
+      thresholds: { lines: 85, statements: 85, functions: 87, branches: 70 },
+    },
   },
 });

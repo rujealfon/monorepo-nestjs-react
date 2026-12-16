@@ -20,6 +20,7 @@
     "check-types": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "api-types:generate": "openapi-typescript ../api/openapi.json --output src/shared/api/api-schema.gen.ts"
   },
   "dependencies": {
@@ -47,6 +48,7 @@
     "@types/react": "^19.2.10",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^6.0.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "openapi-typescript": "7.13.0",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
