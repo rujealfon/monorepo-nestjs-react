@@ -53,3 +53,10 @@ export const zProblemDetails: ExactSchema<
   typeof generatedZProblemDetails,
   ApiErrorBody
 > = generatedZProblemDetails
+
+/**
+ * The `type` of a validation failure: a 400 whose `errors` list carries one
+ * `detail` per issue. See `docs/problems/validation-error.md`.
+ */
+export const VALIDATION_PROBLEM_TYPE =
+  'https://github.com/rujealfon/monorepo-nestjs-react/blob/main/docs/problems/validation-error.md'

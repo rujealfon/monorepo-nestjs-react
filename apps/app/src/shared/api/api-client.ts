@@ -1,12 +1,20 @@
+import { zProblemDetails } from './api-types'
+import type { ApiErrorBody } from './api-types'
+
 export class ApiError extends Error {
   readonly status: number
-  readonly body: unknown
+  /** The Problem Details body, or `undefined` when `raw` is not one. */
+  readonly body: ApiErrorBody | undefined
+  /** The decoded response body as received, for debugging. */
+  readonly raw: unknown
 
-  constructor(status: number, body: unknown) {
+  constructor(status: number, raw: unknown) {
     super(`Request failed with status ${status}`)
     this.name = 'ApiError'
     this.status = status
-    this.body = body
+    this.raw = raw
+    const parsed = zProblemDetails.safeParse(raw)
+    this.body = parsed.success ? parsed.data : undefined
   }
 }
 
@@ -51,7 +59,7 @@ export async function apiFetch<T>(
 
   const headers = new Headers(init.headers)
   if (!headers.has('Accept')) {
-    headers.set('Accept', 'application/json')
+    headers.set('Accept', 'application/json, application/problem+json')
   }
 
   const response = await fetch(path, { ...init, headers })
