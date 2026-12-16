@@ -1,6 +1,7 @@
 import swc from 'unplugin-swc';
 import { defineConfig } from 'vitest/config';
 
+import { coverageSources } from './test/coverage-sources.js';
 import { testDatabaseUrl } from './test/database-url.js';
 
 export default defineConfig({
@@ -20,14 +21,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reportsDirectory: './coverage-e2e',
-      include: ['src/**/*.ts'],
-      exclude: [
-        '**/*.spec.ts',
-        'src/main.ts',
-        'src/database/migrate.ts',
-        'src/scripts/**',
-      ],
-      reporter: ['text', 'html', 'json-summary'],
+      ...coverageSources,
+      reporter: ['text', 'html'],
       // CI fails below these. They sit a few points under the measured values
       // so small changes don't trip them; see the root AGENTS.md.
       thresholds: { lines: 85, statements: 85, functions: 87, branches: 70 },

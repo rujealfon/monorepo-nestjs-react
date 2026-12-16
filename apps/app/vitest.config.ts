@@ -15,7 +15,7 @@ export default defineConfig({
         'src/app/routeTree.gen.ts',
         'src/shared/api/api-schema.gen.ts',
       ],
-      reporter: ['text', 'html', 'json-summary'],
+      reporter: ['text', 'html'],
       // CI fails below these. They sit a few points under the measured values
       // so small changes don't trip them; see the root AGENTS.md.
       thresholds: { lines: 35, statements: 35, functions: 10, branches: 45 },
