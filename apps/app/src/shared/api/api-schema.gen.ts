@@ -97,14 +97,14 @@ export interface components {
             status: number;
             /** @description A human-readable explanation specific to this occurrence. Absent on 5xx responses. */
             detail?: string;
-            /** @description Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. */
-            errors?: ({
+            /** @description Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. Show the `detail` of every entry, and ignore a location member you do not recognize. */
+            errors?: {
                 detail: string;
-                pointer: string;
-            } | {
-                detail: string;
-                parameter: string;
-            })[];
+                /** @description For a request body field: a JSON Pointer into the body as a URI fragment, e.g. "#/name". */
+                pointer?: string;
+                /** @description For a route or query parameter: its name, e.g. "id". */
+                parameter?: string;
+            }[];
         };
         UpdateTask: {
             /** @description Trimmed before the length check, so it cannot be blank. */

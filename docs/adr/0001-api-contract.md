@@ -86,9 +86,15 @@ Generating from `openapi.json` keeps one pipeline.
   `{ detail, parameter }`, one entry per failing issue, with very large lists
   truncated and ended by an omitted-errors entry. `pointer` is a JSON
   Pointer into the request body as a URI fragment (e.g. `#/name`, `#` for the
-  whole body, with `~` and `/` escaped as `~0` and `~1`), so the UI can attach
-  messages to fields. A failure in a route parameter (e.g. `@Param('id')`) has
-  no body location and carries `parameter: 'id'` instead.
+  whole body, with `~` and `/` escaped as `~0` and `~1` and each segment
+  percent-encoded, RFC 6901 §6), so the UI can attach messages to fields. A
+  failure in a route or query parameter (e.g. `@Param('id')`) has no body
+  location and carries `parameter: 'id'` instead; for a whole-object query or
+  route schema, `parameter` is the failing field. The schema publishes an
+  entry as one object with optional `pointer` and `parameter`, not a union of
+  the two shapes, so an entry located some other way later still parses in old
+  clients that ignore unknown members (as the app does), as an unknown `type`
+  does.
 - Omit `instance`. A relative `instance` resolves against the browser's
   request URL (RFC 9457 §3.1.5), and behind the `/api`-stripping proxy the API
   only sees `/tasks`, so it would point at the wrong URL. Add a request id
@@ -129,6 +135,19 @@ pointers, and `type` as a plain string).
   `docs/problems/validation-error.md`). Because `type` is a plain string, new
   types themselves never break old clients; they fall through to generic
   handling.
+- Known gaps, accepted until something triggers them:
+  - A non-`HttpException` error that carries an HTTP status (for example
+    `http-errors`' `createError(401)`) thrown in a handler, guard or
+    interceptor answers 500 and is logged, where Nest's default filter kept
+    its 4xx status. Nothing in the API throws such errors; throw Nest's
+    `HttpException` subclasses instead, or map them in the filter when a
+    library needs it.
+  - `ProblemDetails` and each of its `errors` entries have
+    `additionalProperties: false` in `openapi.json`, although RFC 9457 §3.2
+    allows extension members. The app's parser strips unknown members rather
+    than rejecting them, so a new member (an entry located by a header, say)
+    still parses there; a stricter client generated from the document would
+    reject it.
 - Out of scope for now: custom `type` URIs beyond validation, `instance`,
   i18n of `title` / `detail`, and validating request bodies in the app with
   the generated schemas (they do not carry `UpdateTask`'s `minProperties: 1`).

@@ -5,10 +5,20 @@ import {
   VALIDATION_PROBLEM_TYPE,
 } from './problem-details.js';
 
-const validationProblemIssueSchema = z.union([
-  z.object({ detail: z.string(), pointer: z.string() }),
-  z.object({ detail: z.string(), parameter: z.string() }),
-]);
+// One object with optional location members, not a union of the two shapes:
+// an entry the API locates some other way later (a header, say) must still
+// parse in old clients that ignore unknown members (as the app does), as an
+// unknown `type` does.
+const validationProblemIssueSchema = z.object({
+  detail: z.string(),
+  pointer: z.string().optional().meta({
+    description:
+      'For a request body field: a JSON Pointer into the body as a URI fragment, e.g. "#/name".',
+  }),
+  parameter: z.string().optional().meta({
+    description: 'For a route or query parameter: its name, e.g. "id".',
+  }),
+});
 
 export type ProblemDetailsIssue = z.infer<typeof validationProblemIssueSchema>;
 
@@ -33,7 +43,7 @@ export const problemDetailsSchema = z
     }),
     errors: z.array(validationProblemIssueSchema).optional().meta({
       description:
-        'Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name.',
+        'Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. Show the `detail` of every entry, and ignore a location member you do not recognize.',
     }),
   })
   .meta({ id: 'ProblemDetails' });

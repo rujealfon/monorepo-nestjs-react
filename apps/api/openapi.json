@@ -319,43 +319,27 @@
             "type": "string"
           },
           "errors": {
-            "description": "Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name.",
+            "description": "Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. Show the `detail` of every entry, and ignore a location member you do not recognize.",
             "type": "array",
             "items": {
-              "anyOf": [
-                {
-                  "type": "object",
-                  "properties": {
-                    "detail": {
-                      "type": "string"
-                    },
-                    "pointer": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "detail",
-                    "pointer"
-                  ],
-                  "additionalProperties": false
+              "type": "object",
+              "properties": {
+                "detail": {
+                  "type": "string"
                 },
-                {
-                  "type": "object",
-                  "properties": {
-                    "detail": {
-                      "type": "string"
-                    },
-                    "parameter": {
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "detail",
-                    "parameter"
-                  ],
-                  "additionalProperties": false
+                "pointer": {
+                  "description": "For a request body field: a JSON Pointer into the body as a URI fragment, e.g. \"#/name\".",
+                  "type": "string"
+                },
+                "parameter": {
+                  "description": "For a route or query parameter: its name, e.g. \"id\".",
+                  "type": "string"
                 }
-              ]
+              },
+              "required": [
+                "detail"
+              ],
+              "additionalProperties": false
             }
           }
         },
