@@ -138,8 +138,14 @@ describe('OpenAPI (e2e)', () => {
       .expect(200);
   });
 
-  it('serves the reference only on GET of its exact path', async () => {
+  it('rejects non-GET methods and unknown paths under /reference', async () => {
     await request(app.getHttpServer()).get('/reference/anything').expect(404);
     await request(app.getHttpServer()).post('/reference').expect(404);
+  });
+
+  // raw: ['json'] keeps @nestjs/swagger's default YAML copy off.
+  it('serves the document only at /openapi.json', async () => {
+    await request(app.getHttpServer()).get('/reference-yaml').expect(404);
+    await request(app.getHttpServer()).get('/reference-json').expect(404);
   });
 });
