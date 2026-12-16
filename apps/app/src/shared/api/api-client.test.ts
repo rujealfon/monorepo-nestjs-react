@@ -43,6 +43,14 @@ describe('apiFetch', () => {
     await expect(apiFetch('/api/x', { parse: identity })).resolves.toBe('Hello')
   })
 
+  it('returns text when the body has no content type', async () => {
+    const response = new Response('Hello')
+    response.headers.delete('content-type')
+    stubFetch(response)
+
+    await expect(apiFetch('/api/x', { parse: identity })).resolves.toBe('Hello')
+  })
+
   it('returns undefined for an empty body', async () => {
     stubFetch(new Response(null, { status: 204 }))
 

@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "api-types:generate": "openapi-typescript ../api/openapi.json --output src/shared/api/api-schema.gen.ts"
+    "api-types:generate": "openapi-typescript ../api/openapi.json --output src/shared/api/api-schema.gen.ts && openapi-ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -36,10 +36,12 @@
     "lucide-react": "^1.90.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "tailwindcss": "^4.1.18"
+    "tailwindcss": "^4.1.18",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@feature-sliced/steiger-plugin": "0.8.2",
+    "@hey-api/openapi-ts": "0.99.0",
     "@shadcn/lint": "0.2.5",
     "@tanstack/devtools-vite": "0.8.7",
     "@tanstack/router-cli": "^1.132.0",

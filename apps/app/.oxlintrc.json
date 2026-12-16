@@ -19,7 +19,8 @@
   "ignorePatterns": [
     "dist/**",
     "src/app/routeTree.gen.ts",
-    "src/shared/api/api-schema.gen.ts"
+    "src/shared/api/api-schema.gen.ts",
+    "src/shared/api/zod-schemas/zod.gen.ts"
   ],
   "rules": {
     "eslint/no-case-declarations": "error",
@@ -77,7 +78,17 @@
     "eslint/no-restricted-imports": [
       "error",
       {
+        "paths": [
+          {
+            "name": "zod",
+            "message": "Import Zod Mini (`zod/mini`) instead: classic `zod` adds about 92.6 KB gzipped to the app."
+          }
+        ],
         "patterns": [
+          {
+            "group": ["zod/*", "!zod/mini"],
+            "message": "Import only `zod/mini` from Zod: other entry points pull in more than Zod Mini."
+          },
           {
             "group": ["#/shared/*/**"],
             "message": "Import a shared segment through its public API (#/shared/ui, #/shared/api, #/shared/lib). Steiger checks slices but not Shared's segments."
@@ -96,7 +107,23 @@
     {
       "files": ["src/shared/**"],
       "rules": {
-        "eslint/no-restricted-imports": "off"
+        "eslint/no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "zod",
+                "message": "Import Zod Mini (`zod/mini`) instead: classic `zod` adds about 92.6 KB gzipped to the app."
+              }
+            ],
+            "patterns": [
+              {
+                "group": ["zod/*", "!zod/mini"],
+                "message": "Import only `zod/mini` from Zod: other entry points pull in more than Zod Mini."
+              }
+            ]
+          }
+        ]
       }
     }
   ]

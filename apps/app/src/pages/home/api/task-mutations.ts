@@ -1,7 +1,5 @@
-import { ApiError, apiFetch } from '#/shared/api'
+import { ApiError, apiFetch, zTask } from '#/shared/api'
 import type { CreateTask, Task, UpdateTask } from '#/shared/api'
-
-import { parseTask } from './get-tasks'
 
 const jsonHeaders = { 'Content-Type': 'application/json' }
 
@@ -11,7 +9,7 @@ export function createTask(name: CreateTask['name']): Promise<Task> {
     method: 'POST',
     headers: jsonHeaders,
     body: JSON.stringify(body),
-    parse: parseTask,
+    parse: (responseBody) => zTask.parse(responseBody),
   })
 }
 
@@ -20,7 +18,7 @@ export function updateTask(id: Task['id'], changes: UpdateTask): Promise<Task> {
     method: 'PATCH',
     headers: jsonHeaders,
     body: JSON.stringify(changes),
-    parse: parseTask,
+    parse: (responseBody) => zTask.parse(responseBody),
   })
 }
 
