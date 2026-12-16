@@ -152,6 +152,23 @@ describe('ProblemDetailsFilter', () => {
       },
       400,
     );
+
+    const noMessageCase = setup();
+    handle(
+      noMessageCase.filter,
+      new HttpException({ custom: 'ignored' }, 400),
+      noMessageCase.host,
+    );
+    expect(noMessageCase.reply).toHaveBeenCalledWith(
+      noMessageCase.response,
+      {
+        type: 'about:blank',
+        title: 'Bad Request',
+        status: 400,
+      },
+      400,
+    );
+    expect(noMessageCase.reply.mock.calls[0]?.[1]).not.toHaveProperty('detail');
   });
 
   it('maps a validation failure to the validation type and errors list', () => {
