@@ -10,7 +10,7 @@ pnpm workspace managed with [Turborepo](https://turborepo.com).
 
 ## Commands
 
-Run from the repo root (Node ^22.22.3, ^24.15.0 or >= 26, pnpm 11):
+Run from the repo root (Node ^22.22.3, ^24.15.0 or >= 26, pnpm 12):
 
 ```sh
 pnpm install
@@ -24,6 +24,25 @@ pnpm test:e2e      # API e2e tests
 ```
 
 Run a task for one app with a filter, e.g. `pnpm turbo dev --filter=api`.
+
+## Orca Sprite workspaces
+
+[`orca.yaml`](orca.yaml) offers Orca's Run on → Per-Workspace Environment → Sprites, which
+runs the workspace on a Fly.io Sprite (the Sprites 2 beta, driven with `fly sprites`) and
+installs Node, the pinned pnpm and Postgres 18 there; see
+[`scripts/orca-vm/sprites.sh`](scripts/orca-vm/sprites.sh). Creating one needs flyctl
+0.5.34 or newer, the version the Sprites 2 docs require (`fly version update`).
+
+The Sprite runs its own Postgres 18 — role, password and database `app` on
+127.0.0.1:5432, matching `compose.yaml` — because `docker compose` cannot run there. The
+workspace's dependencies are installed for you; the database stays empty until
+`pnpm --filter api migration:run`. Connect with
+`psql postgres://app:app@127.0.0.1:5432/app`: the socket is not in `/var/run/postgresql`,
+and `pnpm db:*` still only drives Docker. The data lives on the Sprite's disk and goes away
+when the Sprite is destroyed; two worktrees on one Sprite cannot run the e2e suite at the
+same time because both drop `app_test`. `origin` stays parked on the Sprite until you run
+[`scripts/orca-vm/sprite-git-login.sh`](scripts/orca-vm/sprite-git-login.sh) in a
+workspace terminal there, which signs `gh` in and restores the remote.
 
 ## Commits
 
