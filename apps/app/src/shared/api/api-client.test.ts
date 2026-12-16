@@ -43,6 +43,14 @@ describe('apiFetch', () => {
     await expect(apiFetch('/api/x', { parse: identity })).resolves.toBe('Hello')
   })
 
+  it('returns text when the body has no content type', async () => {
+    const response = new Response('Hello')
+    response.headers.delete('content-type')
+    stubFetch(response)
+
+    await expect(apiFetch('/api/x', { parse: identity })).resolves.toBe('Hello')
+  })
+
   it('returns undefined for an empty body', async () => {
     stubFetch(new Response(null, { status: 204 }))
 
@@ -61,15 +69,79 @@ describe('apiFetch', () => {
     await expect(apiFetch('/api/x', { parse: identity })).resolves.toBe('{oops')
   })
 
-  it('throws ApiError with the status and decoded body on a failed response', async () => {
-    stubFetch(Response.json({ message: 'nope' }, { status: 404 }))
+  it('throws ApiError with the parsed Problem Details body and raw body on a failed response', async () => {
+    const problem = {
+      type: 'about:blank',
+      title: 'Not Found',
+      status: 404,
+      detail: 'Task not found',
+    }
+    stubFetch(Response.json(problem, { status: 404 }))
 
     const error = await apiFetch('/api/x', { parse: identity }).catch(
       (caught: unknown) => caught,
     )
 
     expect(error).toBeInstanceOf(ApiError)
-    expect(error).toMatchObject({ status: 404, body: { message: 'nope' } })
+    expect(error).toMatchObject({ status: 404, body: problem, raw: problem })
+  })
+
+  it('accepts a Problem Details body with an unknown extension member', async () => {
+    const problem = {
+      type: 'about:blank',
+      title: 'Bad Request',
+      status: 400,
+      detail: 'Nope',
+      extra: 'ignored',
+    }
+    stubFetch(Response.json(problem, { status: 400 }))
+
+    const error = await apiFetch('/api/x', { parse: identity }).catch(
+      (caught: unknown) => caught,
+    )
+
+    expect(error).toBeInstanceOf(ApiError)
+    expect(error).toMatchObject({
+      status: 400,
+      body: {
+        type: 'about:blank',
+        title: 'Bad Request',
+        status: 400,
+        detail: 'Nope',
+      },
+      raw: problem,
+    })
+    expect(error).not.toHaveProperty('body.extra')
+  })
+
+  it('leaves body undefined and keeps raw on an empty failed response', async () => {
+    stubFetch(new Response(null, { status: 503 }))
+
+    await expect(apiFetch('/api/x', { parse: identity })).rejects.toMatchObject(
+      { status: 503, body: undefined, raw: undefined },
+    )
+  })
+
+  it('leaves body undefined and keeps raw text for a non-JSON failed body', async () => {
+    stubFetch(
+      new Response('<html>Bad gateway</html>', {
+        status: 502,
+        headers: { 'content-type': 'text/html' },
+      }),
+    )
+
+    await expect(apiFetch('/api/x', { parse: identity })).rejects.toMatchObject(
+      { status: 502, body: undefined, raw: '<html>Bad gateway</html>' },
+    )
+  })
+
+  it('leaves body undefined and keeps raw for a JSON body that is not Problem Details', async () => {
+    const body = { message: 'nope' }
+    stubFetch(Response.json(body, { status: 404 }))
+
+    await expect(apiFetch('/api/x', { parse: identity })).rejects.toMatchObject(
+      { status: 404, body: undefined, raw: body },
+    )
   })
 
   it('keeps the status when an error body is malformed JSON', async () => {
@@ -81,7 +153,7 @@ describe('apiFetch', () => {
     )
 
     await expect(apiFetch('/api/x', { parse: identity })).rejects.toMatchObject(
-      { status: 502, body: '<html>' },
+      { status: 502, body: undefined, raw: '<html>' },
     )
   })
 
@@ -95,13 +167,15 @@ describe('apiFetch', () => {
     expect(parse).toHaveBeenCalledWith(42)
   })
 
-  it('sends Accept: application/json by default', async () => {
+  it('sends Accept: application/json, application/problem+json by default', async () => {
     const fetchMock = stubFetch(new Response(''))
 
     await apiFetch('/api/x', { parse: identity })
 
     const headers = new Headers(fetchMock.mock.calls[0]?.[1]?.headers)
-    expect(headers.get('Accept')).toBe('application/json')
+    expect(headers.get('Accept')).toBe(
+      'application/json, application/problem+json',
+    )
   })
 
   it('keeps a caller-supplied Accept header', async () => {

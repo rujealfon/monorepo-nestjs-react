@@ -3,11 +3,40 @@ import { getDrizzleToken } from '@nestjs/drizzle';
 import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { App } from 'supertest/types.js';
+import type { App } from 'supertest/types.js';
 
 import { AppModule } from './../src/app.module.js';
+import { VALIDATION_PROBLEM_TYPE } from './../src/common/problem-details.js';
 import type { Database } from './../src/database/database.js';
 import { tasks } from './../src/tasks/tasks.schema.js';
+import { problem } from './problem-details.helper.js';
+import type { ProblemResponse } from './problem-details.helper.js';
+
+function validationErrors(entries: Record<string, unknown>[]) {
+  return (response: ProblemResponse) => {
+    expect(response.body.errors).toEqual(
+      expect.arrayContaining(
+        entries.map((entry) => expect.objectContaining(entry)),
+      ),
+    );
+  };
+}
+
+function validationProblem(errors: Record<string, unknown>[]) {
+  return (response: ProblemResponse) => {
+    problem(400, {
+      type: VALIDATION_PROBLEM_TYPE,
+      title: 'Validation failed',
+    })(response);
+    validationErrors(errors)(response);
+  };
+}
+
+const notFound = problem(404, {
+  type: 'about:blank',
+  title: 'Not Found',
+  detail: 'Task not found',
+});
 
 describe('Tasks (e2e)', () => {
   let app: INestApplication<App>;
@@ -55,41 +84,63 @@ describe('Tasks (e2e)', () => {
     );
 
     await request(app.getHttpServer()).delete(`/tasks/${id}`).expect(204);
-    await request(app.getHttpServer()).get(`/tasks/${id}`).expect(404);
-    await request(app.getHttpServer()).delete(`/tasks/${id}`).expect(404);
+    await request(app.getHttpServer())
+      .get(`/tasks/${id}`)
+      .expect(404)
+      .expect(notFound);
+    await request(app.getHttpServer())
+      .delete(`/tasks/${id}`)
+      .expect(404)
+      .expect(notFound);
     await request(app.getHttpServer())
       .patch(`/tasks/${id}`)
       .send({ done: false })
-      .expect(404);
+      .expect(404)
+      .expect(notFound);
   });
 
   it('rejects an invalid body with 400', async () => {
     await request(app.getHttpServer())
       .post('/tasks')
       .send({ name: '' })
-      .expect(400);
-    await request(app.getHttpServer()).post('/tasks').send({}).expect(400);
+      .expect(400)
+      .expect(
+        validationProblem([{ detail: expect.any(String), pointer: '#/name' }]),
+      );
+    await request(app.getHttpServer())
+      .post('/tasks')
+      .send({})
+      .expect(400)
+      .expect(
+        validationProblem([{ detail: expect.any(String), pointer: '#/name' }]),
+      );
     await request(app.getHttpServer())
       .post('/tasks')
       .send({ name: 'A', done: 'yes' })
-      .expect(400);
+      .expect(400)
+      .expect(
+        validationProblem([{ detail: expect.any(String), pointer: '#/done' }]),
+      );
   });
 
   it('rejects an invalid id with 400', async () => {
-    await request(app.getHttpServer()).get('/tasks/abc').expect(400);
-    await request(app.getHttpServer()).get('/tasks/0').expect(400);
-    await request(app.getHttpServer())
-      .get('/tasks/9007199254740992')
-      .expect(400);
-    await request(app.getHttpServer()).get('/tasks/0x10').expect(400);
-    await request(app.getHttpServer()).get('/tasks/1e1').expect(400);
+    for (const id of ['abc', '0', '9007199254740992', '0x10', '1e1']) {
+      await request(app.getHttpServer())
+        .get(`/tasks/${id}`)
+        .expect(400)
+        .expect(
+          validationProblem([{ detail: expect.any(String), parameter: 'id' }]),
+        );
+    }
   });
 
   it('looks up ids past the 32-bit range instead of rejecting them', async () => {
-    await request(app.getHttpServer()).get('/tasks/2147483648').expect(404);
-    await request(app.getHttpServer())
-      .get('/tasks/9007199254740991')
-      .expect(404);
+    for (const id of ['2147483648', '9007199254740991']) {
+      await request(app.getHttpServer())
+        .get(`/tasks/${id}`)
+        .expect(404)
+        .expect(notFound);
+    }
   });
 
   it('enforces the name length in the database, not only in the API', async () => {
@@ -109,6 +160,51 @@ describe('Tasks (e2e)', () => {
     await request(app.getHttpServer())
       .patch(`/tasks/${body.id}`)
       .send({})
-      .expect(400);
+      .expect(400)
+      .expect(
+        validationProblem([{ detail: expect.any(String), pointer: '#' }]),
+      );
+  });
+
+  it('answers an unknown route with 404 Problem Details', async () => {
+    await request(app.getHttpServer())
+      .get('/does-not-exist')
+      .expect(404)
+      .expect(
+        problem(404, {
+          type: 'about:blank',
+          title: 'Not Found',
+          detail: 'Cannot GET /does-not-exist',
+        }),
+      );
+  });
+
+  it('answers malformed JSON with 400 Problem Details', async () => {
+    await request(app.getHttpServer())
+      .post('/tasks')
+      .set('Content-Type', 'application/json')
+      .send('{"name":')
+      .expect(400)
+      .expect(
+        problem(400, {
+          type: 'about:blank',
+          title: 'Bad Request',
+          detail: expect.any(String),
+        }),
+      );
+  });
+
+  it('answers a body over the size limit with 413 Problem Details', async () => {
+    await request(app.getHttpServer())
+      .post('/tasks')
+      .send({ name: 'x'.repeat(101 * 1024) })
+      .expect(413)
+      .expect(
+        problem(413, {
+          type: 'about:blank',
+          title: 'Payload Too Large',
+          detail: expect.any(String),
+        }),
+      );
   });
 });

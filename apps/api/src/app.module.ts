@@ -1,10 +1,12 @@
-import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
+import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { APP_PIPE } from '@nestjs/core';
+import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { DrizzleModule } from '@nestjs/drizzle';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { z } from 'zod';
 
+import { ProblemDetailsValidationPipe } from './common/problem-details-validation.pipe.js';
+import { ProblemDetailsFilter } from './common/problem-details.filter.js';
 import { TasksModule } from './tasks/tasks.module.js';
 
 @Module({
@@ -34,8 +36,10 @@ import { TasksModule } from './tasks/tasks.module.js';
     TasksModule,
   ],
   providers: [
-    // Validates every parameter declared with { schema }, e.g. @Body({ schema }).
-    { provide: APP_PIPE, useClass: StandardSchemaValidationPipe },
+    // Validates every parameter declared with { schema }, e.g. @Body({ schema }),
+    // and answers failures as Problem Details.
+    { provide: APP_PIPE, useClass: ProblemDetailsValidationPipe },
+    { provide: APP_FILTER, useClass: ProblemDetailsFilter },
   ],
 })
 export class AppModule {}

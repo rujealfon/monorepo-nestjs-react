@@ -20,7 +20,7 @@ import {
 } from '@nestjs/swagger';
 import { z } from 'zod';
 
-import { errorResponseSchema } from '../common/error-response.schema.js';
+import { problemDetailsSchema } from '../common/problem-details.schema.js';
 import { TasksRepository } from './tasks.repository.js';
 import {
   insertTaskSchema,
@@ -41,11 +41,11 @@ const idSchema = z
 
 const invalidRequest = {
   description: 'The body or the id failed validation',
-  standardSchema: errorResponseSchema,
+  standardSchema: problemDetailsSchema,
 };
 const taskNotFound = {
   description: 'No task has this id',
-  standardSchema: errorResponseSchema,
+  standardSchema: problemDetailsSchema,
 };
 
 @ApiTags('tasks')

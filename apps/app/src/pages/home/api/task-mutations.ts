@@ -1,7 +1,10 @@
-import { ApiError, apiFetch } from '#/shared/api'
+import {
+  ApiError,
+  VALIDATION_PROBLEM_TYPE,
+  apiFetch,
+  zTask,
+} from '#/shared/api'
 import type { CreateTask, Task, UpdateTask } from '#/shared/api'
-
-import { parseTask } from './get-tasks'
 
 const jsonHeaders = { 'Content-Type': 'application/json' }
 
@@ -11,7 +14,7 @@ export function createTask(name: CreateTask['name']): Promise<Task> {
     method: 'POST',
     headers: jsonHeaders,
     body: JSON.stringify(body),
-    parse: parseTask,
+    parse: (responseBody) => zTask.parse(responseBody),
   })
 }
 
@@ -20,7 +23,7 @@ export function updateTask(id: Task['id'], changes: UpdateTask): Promise<Task> {
     method: 'PATCH',
     headers: jsonHeaders,
     body: JSON.stringify(changes),
-    parse: parseTask,
+    parse: (responseBody) => zTask.parse(responseBody),
   })
 }
 
@@ -31,28 +34,28 @@ export function deleteTask(id: Task['id']): Promise<void> {
   })
 }
 
+const FALLBACK_MESSAGE = 'Something went wrong. Please try again.'
+
 /**
- * A message to show for a failed mutation. A 400 from the API carries the
- * validation messages in `message` (a string or a list of strings).
+ * A message to show for a failed mutation. A validation failure lists its
+ * issues in `errors`; any other Problem Details may carry a top-level `detail`.
  */
 export function mutationErrorMessage(error: unknown): string {
-  if (error instanceof ApiError) {
-    if (error.status === 404) {
-      return 'This task no longer exists.'
-    }
-    const body = error.body
-    if (typeof body === 'object' && body !== null && 'message' in body) {
-      const { message } = body
-      if (typeof message === 'string') {
-        return message
-      }
-      if (
-        Array.isArray(message) &&
-        message.every((m) => typeof m === 'string')
-      ) {
-        return message.join(', ')
-      }
+  if (!(error instanceof ApiError)) {
+    return FALLBACK_MESSAGE
+  }
+  if (error.status === 404) {
+    return 'This task no longer exists.'
+  }
+  const { body } = error
+  if (body === undefined) {
+    return FALLBACK_MESSAGE
+  }
+  if (body.type === VALIDATION_PROBLEM_TYPE) {
+    const details = body.errors?.map((issue) => issue.detail)
+    if (details?.length) {
+      return details.join(', ')
     }
   }
-  return 'Something went wrong. Please try again.'
+  return body.detail ?? FALLBACK_MESSAGE
 }

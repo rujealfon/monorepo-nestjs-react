@@ -51,9 +51,9 @@
           "400": {
             "description": "The body or the id failed validation",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -94,9 +94,9 @@
           "400": {
             "description": "The body or the id failed validation",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -104,9 +104,9 @@
           "404": {
             "description": "No task has this id",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -155,9 +155,9 @@
           "400": {
             "description": "The body or the id failed validation",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -165,9 +165,9 @@
           "404": {
             "description": "No task has this id",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -199,9 +199,9 @@
           "400": {
             "description": "The body or the id failed validation",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -209,9 +209,9 @@
           "404": {
             "description": "No task has this id",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Error"
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -297,34 +297,56 @@
           "name"
         ]
       },
-      "Error": {
+      "ProblemDetails": {
         "type": "object",
         "properties": {
-          "statusCode": {
+          "type": {
+            "type": "string",
+            "description": "A URI identifying the problem type. Plain HTTP errors use \"about:blank\" and validation failures use \"https://github.com/rujealfon/monorepo-nestjs-react/blob/main/docs/problems/validation-error.md\"."
+          },
+          "title": {
+            "type": "string",
+            "description": "A short summary of the problem type."
+          },
+          "status": {
             "type": "integer",
             "minimum": -9007199254740991,
-            "maximum": 9007199254740991
+            "maximum": 9007199254740991,
+            "description": "The HTTP status code."
           },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "array",
-                "items": {
+          "detail": {
+            "description": "A human-readable explanation specific to this occurrence. Absent on 5xx responses.",
+            "type": "string"
+          },
+          "errors": {
+            "description": "Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. Show the `detail` of every entry, and ignore a location member you do not recognize.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "detail": {
+                  "type": "string"
+                },
+                "pointer": {
+                  "description": "For a request body field: a JSON Pointer into the body as a URI fragment, e.g. \"#/name\".",
+                  "type": "string"
+                },
+                "parameter": {
+                  "description": "For a route or query parameter: its name, e.g. \"id\".",
                   "type": "string"
                 }
-              }
-            ]
-          },
-          "error": {
-            "type": "string"
+              },
+              "required": [
+                "detail"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [
-          "statusCode",
-          "message"
+          "type",
+          "title",
+          "status"
         ],
         "additionalProperties": false
       },

@@ -1,6 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { QueryClient } from '@tanstack/react-query'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { parseTasks } from './get-tasks'
+import { tasksQueryOptions } from './get-tasks'
 
 const task = {
   id: 1,
@@ -10,23 +11,42 @@ const task = {
   updatedAt: '2026-12-13T01:00:00.000Z',
 }
 
-describe('parseTasks', () => {
-  it('returns a valid list of tasks', () => {
-    expect(parseTasks([task])).toEqual([task])
-    expect(parseTasks([])).toEqual([])
+async function fetchTasks(body: unknown) {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(body)))
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  })
+  return queryClient.query(tasksQueryOptions)
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+})
+
+describe('tasksQueryOptions', () => {
+  it('returns a valid list of tasks', async () => {
+    await expect(fetchTasks([task])).resolves.toEqual([task])
+    await expect(fetchTasks([])).resolves.toEqual([])
   })
 
-  it('keeps only the known fields of each task', () => {
-    expect(parseTasks([{ ...task, extra: 'dropped' }])).toEqual([task])
+  it('keeps only the known fields of each task', async () => {
+    await expect(fetchTasks([{ ...task, extra: 'dropped' }])).resolves.toEqual([
+      task,
+    ])
   })
 
-  it('rejects a body that is not a list', () => {
-    expect(() => parseTasks(task)).toThrow(TypeError)
-    expect(() => parseTasks('Hello')).toThrow(TypeError)
+  it('rejects a body that is not a list', async () => {
+    await expect(fetchTasks(task)).rejects.toThrow()
+    await expect(fetchTasks('Hello')).rejects.toThrow()
   })
 
-  it('rejects a list with a malformed task', () => {
-    expect(() => parseTasks([{ ...task, done: 'no' }])).toThrow(TypeError)
-    expect(() => parseTasks([null])).toThrow(TypeError)
+  it('rejects a list with a malformed task', async () => {
+    await expect(fetchTasks([{ ...task, done: 'no' }])).rejects.toThrow()
+    await expect(fetchTasks([null])).rejects.toThrow()
+    const { name: _name, ...missingName } = task
+    await expect(fetchTasks([missingName])).rejects.toThrow()
+    await expect(
+      fetchTasks([{ ...task, createdAt: 'yesterday' }]),
+    ).rejects.toThrow()
   })
 })

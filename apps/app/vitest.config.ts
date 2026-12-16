@@ -14,6 +14,7 @@ export default defineConfig({
         '**/*.test.ts',
         'src/app/routeTree.gen.ts',
         'src/shared/api/api-schema.gen.ts',
+        'src/shared/api/zod-schemas/zod.gen.ts',
       ],
       reporter: ['text', 'html'],
       // CI fails below these. They sit a few points under the measured values
