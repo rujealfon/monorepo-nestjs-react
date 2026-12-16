@@ -15,13 +15,18 @@ export const zCreateTask = z.object({
     done: z.optional(z.boolean())
 });
 
-export const zError = z.object({
-    statusCode: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
-    message: z.union([
-        z.string(),
-        z.array(z.string())
-    ]),
-    error: z.optional(z.string())
+export const zProblemDetails = z.object({
+    type: z.string(),
+    title: z.string(),
+    status: z.int().check(z.gte(-9007199254740991), z.lte(9007199254740991)),
+    detail: z.optional(z.string()),
+    errors: z.optional(z.array(z.union([z.object({
+            detail: z.string(),
+            pointer: z.string()
+        }), z.object({
+            detail: z.string(),
+            parameter: z.string()
+        })])))
 });
 
 export const zUpdateTask = z.object({

@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { zError } from './api-types'
+import { zProblemDetails } from './api-types'
 
-describe('zError', () => {
-  it('keeps only the known fields of an error body', () => {
+describe('zProblemDetails', () => {
+  it('keeps only the known fields of a problem details body', () => {
     expect(
-      zError.parse({
-        statusCode: 400,
-        message: ['name: Too small'],
+      zProblemDetails.parse({
+        type: 'about:blank',
+        title: 'Not Found',
+        status: 404,
+        detail: 'Task not found',
         extra: 'dropped',
       }),
     ).toEqual({
-      statusCode: 400,
-      message: ['name: Too small'],
+      type: 'about:blank',
+      title: 'Not Found',
+      status: 404,
+      detail: 'Task not found',
     })
   })
 })

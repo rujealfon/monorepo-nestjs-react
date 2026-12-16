@@ -6,7 +6,7 @@ import type * as z from 'zod/mini'
 
 import type { components } from './api-schema.gen'
 import {
-  zError as generatedZError,
+  zProblemDetails as generatedZProblemDetails,
   zTask as generatedZTask,
 } from './zod-schemas/zod.gen'
 
@@ -18,8 +18,8 @@ export type Task = Schemas['Task']
 export type CreateTask = Schemas['CreateTask']
 /** The body of `PATCH /tasks/{id}`: at least one field. */
 export type UpdateTask = Schemas['UpdateTask']
-/** The body of the API's error responses (400, 404). */
-export type ApiErrorBody = Schemas['Error']
+/** The body of the API's error responses (400, 404); RFC 9457 Problem Details. */
+export type ApiErrorBody = Schemas['ProblemDetails']
 
 /**
  * `true` only when A and B are the same type: no field added, removed, made
@@ -45,8 +45,11 @@ type ExactSchema<TSchema extends z.ZodMiniType, T> =
 export const zTask: ExactSchema<typeof generatedZTask, Task> = generatedZTask
 
 /**
- * Runtime check for an error response; unknown fields are stripped. It parses
- * with `zError.parse` and checks `ApiErrorBody` matches the schema.
+ * Runtime check for a Problem Details error response; unknown fields are
+ * stripped. It parses with `zProblemDetails.parse` and checks `ApiErrorBody`
+ * matches the schema.
  */
-export const zError: ExactSchema<typeof generatedZError, ApiErrorBody> =
-  generatedZError
+export const zProblemDetails: ExactSchema<
+  typeof generatedZProblemDetails,
+  ApiErrorBody
+> = generatedZProblemDetails

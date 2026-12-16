@@ -88,10 +88,23 @@ export interface components {
             name: string;
             done?: boolean;
         };
-        Error: {
-            statusCode: number;
-            message: string | string[];
-            error?: string;
+        ProblemDetails: {
+            /** @description A URI identifying the problem type. Plain HTTP errors use "about:blank" and validation failures use "https://github.com/rujealfon/monorepo-nestjs-react/blob/main/docs/problems/validation-error.md". */
+            type: string;
+            /** @description A short summary of the problem type. */
+            title: string;
+            /** @description The HTTP status code. */
+            status: number;
+            /** @description A human-readable explanation specific to this occurrence. Absent on 5xx responses. */
+            detail?: string;
+            /** @description Validation failures: one entry per issue, with `detail` and either a `pointer` into the body or a `parameter` name. */
+            errors?: ({
+                detail: string;
+                pointer: string;
+            } | {
+                detail: string;
+                parameter: string;
+            })[];
         };
         UpdateTask: {
             /** @description Trimmed before the length check, so it cannot be blank. */
@@ -155,7 +168,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -187,7 +200,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description No task has this id */
@@ -196,7 +209,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -226,7 +239,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description No task has this id */
@@ -235,7 +248,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };
@@ -271,7 +284,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
             /** @description No task has this id */
@@ -280,7 +293,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Error"];
+                    "application/problem+json": components["schemas"]["ProblemDetails"];
                 };
             };
         };

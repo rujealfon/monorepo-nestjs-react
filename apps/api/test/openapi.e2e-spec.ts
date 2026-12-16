@@ -7,6 +7,7 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { AppModule } from './../src/app.module.js';
+import { VALIDATION_PROBLEM_TYPE } from './../src/common/problem-details.js';
 import { isOpenApiEnabled, setupOpenApi } from './../src/openapi.js';
 
 async function createApp(): Promise<INestApplication<App>> {
@@ -53,7 +54,19 @@ describe('OpenAPI (e2e)', () => {
     const bodyOf = (op: any) =>
       ref(op.requestBody.content['application/json'].schema);
     expect(Object.keys(doc.components.schemas)).toEqual(
-      expect.arrayContaining(['CreateTask', 'Error', 'Task', 'UpdateTask']),
+      expect.arrayContaining([
+        'CreateTask',
+        'ProblemDetails',
+        'Task',
+        'UpdateTask',
+      ]),
+    );
+    const problemDetails = doc.components.schemas.ProblemDetails;
+    expect(problemDetails.properties.type).toMatchObject({ type: 'string' });
+    expect(problemDetails.properties.type.enum).toBeUndefined();
+    expect(problemDetails.properties.type.const).toBeUndefined();
+    expect(problemDetails.properties.type.description).toContain(
+      VALIDATION_PROBLEM_TYPE,
     );
 
     const createBody = bodyOf(doc.paths['/tasks'].post);
@@ -76,6 +89,15 @@ describe('OpenAPI (e2e)', () => {
 
     const getOne = doc.paths['/tasks/{id}'].get;
     expect(Object.keys(getOne.responses).sort()).toEqual(['200', '400', '404']);
+    expect(Object.keys(getOne.responses['400'].content)).toEqual([
+      'application/problem+json',
+    ]);
+    expect(
+      getOne.responses['400'].content['application/problem+json'].schema,
+    ).toEqual({ $ref: '#/components/schemas/ProblemDetails' });
+    expect(Object.keys(getOne.responses['404'].content)).toEqual([
+      'application/problem+json',
+    ]);
     expect(getOne.parameters).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ name: 'id', in: 'path' }),
@@ -103,9 +125,15 @@ describe('OpenAPI (e2e)', () => {
           ...Object.entries<any>(op.responses ?? {}),
         ];
         for (const [where, body] of bodies) {
-          const schema = body?.content?.['application/json']?.schema;
-          if (schema && !(schema.$ref ?? schema.items?.$ref)) {
-            inline.push(`${method.toUpperCase()} ${path} ${where}`);
+          for (const [mediaType, media] of Object.entries<any>(
+            body?.content ?? {},
+          )) {
+            const schema = media?.schema;
+            if (schema && !(schema.$ref ?? schema.items?.$ref)) {
+              inline.push(
+                `${method.toUpperCase()} ${path} ${where} ${mediaType}`,
+              );
+            }
           }
         }
       }
