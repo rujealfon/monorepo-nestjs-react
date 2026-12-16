@@ -16,4 +16,4 @@ environmentRecipes:
       suspend: 180
       resume: 600
       destroy: 180
-    passEnv: ['SPRITES_*', FLY_ACCESS_TOKEN, FLY_API_TOKEN, ORCA_PORT, XDG_CONFIG_HOME]
+    passEnv: ['SPRITES_*', SPRITE_TOKEN, FLY_ACCESS_TOKEN, FLY_API_TOKEN, ORCA_PORT, XDG_CONFIG_HOME]

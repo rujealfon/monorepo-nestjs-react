@@ -39,13 +39,13 @@
 #  SPRITES_PROJECT_ROOT (default /home/sprite/<repo folder>),
 #  SPRITES_ORCA_VERSION / ORCA_VERSION (default 1.4.256), SPRITES_KEEP_AWAKE,
 #  SPRITES_CPUS / SPRITES_RAM_GB / SPRITES_DISK_GB (unset: the beta default
-#    8 vCPU, 4 GB RAM, 100 GB disk), SPRITES_SWAP_GB (unset: the image's own
+#    8 vCPU, 8 GB RAM, 100 GB disk), SPRITES_SWAP_GB (unset: the image's own
 #    512 MB swap partition).
 #
 # Stdout carries only the recipe JSON; progress goes to stderr.
 #
-# create needs flyctl 0.5.33 or newer: earlier builds cannot parse the Sprites 2 API's
-# service responses.
+# create needs flyctl 0.5.34 or newer, the version the Sprites 2 docs require: builds
+# before 0.5.33 cannot parse the Sprites 2 API's service responses.
 set -euo pipefail
 
 phase="${1:?usage: sprites.sh <create|suspend|resume|destroy>}"
@@ -57,8 +57,8 @@ default_org="ruje-alfon-856-sprites-2"
 default_orca_version="1.4.256"
 # The Sprites 2 API changed its service responses with flyctl 0.5.33: older builds fail to
 # register a service with "the Sprites API ended the stream without a result", and cannot
-# even parse `sprites services list`.
-minimum_fly_version="0.5.33"
+# even parse `sprites services list`. The Sprites 2 docs require 0.5.34 or newer.
+minimum_fly_version="0.5.34"
 remote_home="/home/sprite"
 serve_script="${remote_home}/.orca-serve.sh"
 awake_script="${remote_home}/.orca-keep-awake.sh"
@@ -72,7 +72,7 @@ port="${SPRITES_PORT:-${ORCA_PORT:-8080}}"
 case "$port" in '' | *[!0-9]*) die "the Sprite port must be a number, not ${port}" ;; esac
 
 # Optional Sprite size, in the units `fly sprites create` takes. Unset means the Sprites 2
-# beta default: 8 vCPU, 4 GB RAM, 100 GB disk. The disk can grow but never shrink.
+# beta default: 8 vCPU, 8 GB RAM, 100 GB disk. The disk can grow but never shrink.
 cpus="${SPRITES_CPUS:-}"
 ram_gb="${SPRITES_RAM_GB:-}"
 disk_gb="${SPRITES_DISK_GB:-}"
@@ -114,10 +114,10 @@ check_fly_version() {
   [ -n "$v" ] || { log "warning: could not read the flyctl version; this recipe needs ${minimum_fly_version} or newer"; return 0; }
   IFS=. read -r major minor patch <<<"$v"
   if [ "$major" -gt 0 ] || [ "$minor" -gt 5 ] \
-    || { [ "$minor" -eq 5 ] && [ "$patch" -ge 33 ]; }; then
+    || { [ "$minor" -eq 5 ] && [ "$patch" -ge 34 ]; }; then
     return 0
   fi
-  die "flyctl ${v} cannot register a Sprite service on the Sprites 2 API (it fails with \"the Sprites API ended the stream without a result\"). Upgrade to ${minimum_fly_version} or newer (brew upgrade flyctl, or fly version update) and run create again"
+  die "flyctl ${v} is older than ${minimum_fly_version}, the version the Sprites 2 docs require (builds before 0.5.33 fail to register a service with \"the Sprites API ended the stream without a result\"). Upgrade to ${minimum_fly_version} or newer (brew upgrade flyctl, or fly version update) and run create again"
 }
 
 # fly sprites exec --env splits on commas, so a value carrying one would arrive corrupted.
