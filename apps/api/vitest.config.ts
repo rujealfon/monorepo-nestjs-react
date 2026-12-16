@@ -12,5 +12,19 @@ export default defineConfig({
     globals: true,
     root: './',
     include: ['**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      // Listing the sources reports untested files as 0% instead of omitting them.
+      include: ['src/**/*.ts'],
+      exclude: [
+        '**/*.spec.ts',
+        'src/main.ts',
+        'src/database/migrate.ts',
+        'src/scripts/**',
+      ],
+      reporter: ['text', 'html', 'json-summary'],
+      // Report only, no thresholds: the e2e suite (vitest.config.e2e.ts) is the
+      // API's coverage gate, and features tested only there would fail this one.
+    },
   },
 });

@@ -58,7 +58,7 @@ Steiger, the FSD linter, enforces the layer, slice and public-API rules. Steiger
 
 ## Testing
 
-Vitest runs unit tests: `pnpm --filter app test` (or `pnpm turbo test --filter=app`). Tests are `src/**/*.test.ts` next to the code they cover, configured in `vitest.config.ts` with the Node environment. There is no DOM environment yet; add jsdom and Testing Library when the first component test needs them.
+Vitest runs unit tests: `pnpm --filter app test` (or `pnpm turbo test --filter=app`). Tests are `src/**/*.test.ts` next to the code they cover, configured in `vitest.config.ts` with the Node environment. There is no DOM environment yet; add jsdom and Testing Library when the first component test needs them. `pnpm --filter app test:coverage` adds coverage, with the thresholds CI enforces set in `vitest.config.ts`.
 
 ## Styling
 
