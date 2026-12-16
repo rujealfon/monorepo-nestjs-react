@@ -8,12 +8,13 @@
 # and revert.
 version: 2
 updates:
-  # pnpm workspace: the root lockfile plus each app's package.json. Shared
-  # versions in the `catalog:` of pnpm-workspace.yaml are updated there.
+  # pnpm workspace: the root entry covers the root lockfile, each app's
+  # package.json, and the `catalog:` of pnpm-workspace.yaml. Do not also list
+  # /apps/*: a per-directory entry edits apps/*/package.json without
+  # pnpm-lock.yaml, which fails the `pnpm install --frozen-lockfile` step and
+  # duplicates the root update.
   - package-ecosystem: npm
-    directories:
-      - /
-      - /apps/*
+    directory: /
     schedule:
       interval: weekly
       day: monday
@@ -22,6 +23,16 @@ updates:
       prefix: build
       prefix-development: build
       include: scope
+    ignore:
+      # TypeScript 7.0 dropped the programmatic compiler API `nest build` needs;
+      # Nest expects it back in 7.1. Re-evaluate once Nest CLI supports TS 7.1.
+      - dependency-name: typescript
+        versions: ['>=7.0.0']
+      # semantic-release 26 requires Node >= 26.13, while release.yml runs
+      # Node 22 (`engines` also allows 24 and 26). Re-evaluate when the release
+      # workflow runs Node >= 26.13.
+      - dependency-name: semantic-release
+        versions: ['>=26.0.0']
 
   - package-ecosystem: github-actions
     directory: /
