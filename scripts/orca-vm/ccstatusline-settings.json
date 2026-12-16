@@ -1,0 +1,97 @@
+{
+  "version": 4,
+  "lines": [
+    [
+      {
+        "id": "1",
+        "type": "model",
+        "color": "cyan"
+      },
+      {
+        "id": "e88b4aa3-d94d-4940-93a8-d4b0886c2b47",
+        "type": "thinking-effort"
+      },
+      {
+        "id": "222a0e20-1394-493d-9159-4eaf407c3b7a",
+        "type": "context-bar",
+        "metadata": {
+          "display": "slider"
+        }
+      }
+    ],
+    [
+      {
+        "id": "63e14f34-58a7-43ec-9be7-362b9e3eff32",
+        "type": "session-usage",
+        "numberFormat": {
+          "style": "compact"
+        },
+        "metadata": {
+          "invert": "true",
+          "label": "Session Left: "
+        }
+      },
+      {
+        "id": "9d873524-e431-4c2d-acb9-f6586f18910a",
+        "type": "weekly-usage",
+        "numberFormat": {
+          "style": "compact"
+        },
+        "metadata": {
+          "invert": "true",
+          "label": "Weekly Left: "
+        }
+      },
+      {
+        "id": "e053d05b-7fe1-4886-8c87-ec1c8b1c4d0c",
+        "type": "git-changes"
+      },
+      {
+        "id": "8fdbedfb-152f-4b2f-ac73-c8180a124c08",
+        "type": "git-worktree"
+      },
+      {
+        "id": "28300ee1-ea6b-4c59-be89-35edbeeb9c6e",
+        "type": "remote-control-status"
+      },
+      {
+        "id": "3af45606-634d-45b0-b113-118963f4adcb",
+        "type": "compaction-counter"
+      }
+    ],
+    [
+      {
+        "id": "e8b0e963-8627-42ea-bdc8-a803d8e375cd",
+        "type": "skills",
+        "metadata": {
+          "mode": "list"
+        }
+      }
+    ]
+  ],
+  "flexMode": "full",
+  "compactThreshold": 60,
+  "colorLevel": 2,
+  "defaultPadding": " ",
+  "defaultPaddingSide": "both",
+  "inheritSeparatorColors": false,
+  "globalBold": false,
+  "gitCacheTtlSeconds": 5,
+  "terminalWidthCacheTtlSeconds": 5,
+  "customCommandCacheTtlSeconds": 0,
+  "minimalistMode": false,
+  "powerline": {
+    "enabled": false,
+    "separators": [
+      ""
+    ],
+    "separatorInvertBackground": [
+      false
+    ],
+    "startCaps": [],
+    "endCaps": [],
+    "theme": "catppuccin",
+    "autoAlign": true,
+    "continueThemeAcrossLines": true
+  }
+}
