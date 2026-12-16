@@ -31,3 +31,17 @@ A shared package under `packages/` would be consumed by both, so it must resolve
 
 - Each `CLAUDE.md` holds only `@AGENTS.md`. Put guidance in the AGENTS.md next to it, not in CLAUDE.md.
 - Skills are installed into `.agents/skills/` and pinned in `skills-lock.json`. `.claude/skills/` holds symlinks to them. Don't hand-edit installed skills: update them through their installer (e.g. `npx @nestjs/skills add --agent all` for the NestJS ones), or local edits are lost on the next update.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as local markdown files under `.scratch/<feature>/` (committed with the repo). See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), recorded as a `Status:` line in each issue file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one root `GLOSSARY.md` and `docs/adr/`. See `docs/agents/domain.md`.
