@@ -124,17 +124,28 @@ describe('OpenAPI (e2e)', () => {
     expect(served).toEqual(committed);
   });
 
-  it('serves the Scalar reference pointing at the document', async () => {
+  it('serves the Swagger UI reference for the document', async () => {
     const res = await request(app.getHttpServer())
       .get('/reference')
       .expect(200);
     expect(res.headers['content-type']).toMatch(/text\/html/);
-    expect(res.text).toContain('/openapi.json');
-    expect(res.text).toContain('@scalar/api-reference@');
+    expect(res.text).toContain('swagger-ui.css');
+    expect(res.text).toContain('swagger-ui-init.js');
+    // The page loads swagger-ui-dist from node_modules, not a CDN.
+    expect(res.text).not.toMatch(/jsdelivr|scalar/i);
+    await request(app.getHttpServer())
+      .get('/reference/swagger-ui.css')
+      .expect(200);
   });
 
-  it('serves the reference only on GET of its exact path', async () => {
+  it('rejects non-GET methods and unknown paths under /reference', async () => {
     await request(app.getHttpServer()).get('/reference/anything').expect(404);
     await request(app.getHttpServer()).post('/reference').expect(404);
+  });
+
+  // raw: ['json'] keeps @nestjs/swagger's default YAML copy off.
+  it('serves the document only at /openapi.json', async () => {
+    await request(app.getHttpServer()).get('/reference-yaml').expect(404);
+    await request(app.getHttpServer()).get('/reference-json').expect(404);
   });
 });
