@@ -6,31 +6,11 @@ import request from 'supertest';
 import type { App } from 'supertest/types.js';
 
 import { AppModule } from './../src/app.module.js';
-import {
-  PROBLEM_DETAILS_MEDIA_TYPE,
-  VALIDATION_PROBLEM_TYPE,
-} from './../src/common/problem-details.js';
+import { VALIDATION_PROBLEM_TYPE } from './../src/common/problem-details.js';
 import type { Database } from './../src/database/database.js';
 import { tasks } from './../src/tasks/tasks.schema.js';
-
-interface ProblemResponse {
-  status: number;
-  headers: Record<string, string | undefined>;
-  body: any;
-}
-
-function problem(status: number, body: Record<string, unknown> = {}) {
-  return (response: ProblemResponse) => {
-    expect(response.status).toBe(status);
-    expect(response.headers['content-type']).toBe(PROBLEM_DETAILS_MEDIA_TYPE);
-    expect(response.body).toMatchObject({
-      type: expect.any(String),
-      title: expect.any(String),
-      status,
-      ...body,
-    });
-  };
-}
+import { problem } from './problem-details.helper.js';
+import type { ProblemResponse } from './problem-details.helper.js';
 
 function validationErrors(entries: Record<string, unknown>[]) {
   return (response: ProblemResponse) => {
@@ -51,6 +31,12 @@ function validationProblem(errors: Record<string, unknown>[]) {
     validationErrors(errors)(response);
   };
 }
+
+const notFound = problem(404, {
+  type: 'about:blank',
+  title: 'Not Found',
+  detail: 'Task not found',
+});
 
 describe('Tasks (e2e)', () => {
   let app: INestApplication<App>;
@@ -98,11 +84,6 @@ describe('Tasks (e2e)', () => {
     );
 
     await request(app.getHttpServer()).delete(`/tasks/${id}`).expect(204);
-    const notFound = problem(404, {
-      type: 'about:blank',
-      title: 'Not Found',
-      detail: 'Task not found',
-    });
     await request(app.getHttpServer())
       .get(`/tasks/${id}`)
       .expect(404)
@@ -154,10 +135,12 @@ describe('Tasks (e2e)', () => {
   });
 
   it('looks up ids past the 32-bit range instead of rejecting them', async () => {
-    await request(app.getHttpServer()).get('/tasks/2147483648').expect(404);
-    await request(app.getHttpServer())
-      .get('/tasks/9007199254740991')
-      .expect(404);
+    for (const id of ['2147483648', '9007199254740991']) {
+      await request(app.getHttpServer())
+        .get(`/tasks/${id}`)
+        .expect(404)
+        .expect(notFound);
+    }
   });
 
   it('enforces the name length in the database, not only in the API', async () => {

@@ -15,8 +15,10 @@ route parameters (`@Param(name, { schema })`).
 
 ## `errors`
 
-`errors` is a non-empty array with one entry per failing issue. Each entry has
-a `detail` string and exactly one location member:
+`errors` is a non-empty array with one entry per failing issue. Very large
+lists are truncated and end with an entry whose `detail` is `Further validation
+errors were omitted`. Each entry has a `detail` string and exactly one location
+member:
 
 - `pointer`: for request body fields. A JSON Pointer into the request body
   written as a URI fragment, e.g. `#/name` for the `name` field (`#/account/id`

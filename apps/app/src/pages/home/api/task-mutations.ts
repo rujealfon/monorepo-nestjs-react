@@ -56,7 +56,6 @@ export function mutationErrorMessage(error: unknown): string {
     if (details?.length) {
       return details.join(', ')
     }
-    return body.detail ?? FALLBACK_MESSAGE
   }
   return body.detail ?? FALLBACK_MESSAGE
 }

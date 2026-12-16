@@ -83,7 +83,8 @@ Generating from `openapi.json` keeps one pipeline.
   to generic handling. The schema's description lists the known URIs.
 - Validation failures add the `errors` extension in the shape of RFC 9457
   §3's own example: a list of `{ detail, pointer }` or
-  `{ detail, parameter }`, one entry per failing issue. `pointer` is a JSON
+  `{ detail, parameter }`, one entry per failing issue, with very large lists
+  truncated and ended by an omitted-errors entry. `pointer` is a JSON
   Pointer into the request body as a URI fragment (e.g. `#/name`, `#` for the
   whole body, with `~` and `/` escaped as `~0` and `~1`), so the UI can attach
   messages to fields. A failure in a route parameter (e.g. `@Param('id')`) has
@@ -113,9 +114,11 @@ pointers, and `type` as a plain string).
   `buildOpenApiDocument()` moves responses that reference `ProblemDetails` to
   the problem media type.
 - The app parses all responses with generated Zod Mini schemas instead of
-  hand-written parsers. Measured: about 7.7 KB gzipped for the generated
-  parsers, against about 92.6 KB with classic `zod`; the app's JS is about
-  129 KB gzipped (+6%).
+  hand-written parsers. Measured: about 7.7 KB gzipped for `zTask.parse`
+  alone (about 92.6 KB with classic `zod`). Replacing the hand-written
+  parsers with the generated schemas added about 6.2 KB gzipped to the
+  production JS: all JS assets went from about 129.5 kB to about 135.7 kB
+  with `gzip -c` (the build's own per-chunk estimate is about 138.0 kB).
 - `ApiError.body` is `ApiErrorBody | undefined` and is populated only when
   the failed response body parses as `ProblemDetails`; the decoded body stays
   available as `raw`. `mutationErrorMessage` joins `errors` details when

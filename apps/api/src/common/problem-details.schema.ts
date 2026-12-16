@@ -10,6 +10,8 @@ const validationProblemIssueSchema = z.union([
   z.object({ detail: z.string(), parameter: z.string() }),
 ]);
 
+export type ProblemDetailsIssue = z.infer<typeof validationProblemIssueSchema>;
+
 // RFC 9457 Problem Details, sent as application/problem+json. Error bodies use
 // this schema in the OpenAPI document and the app parses them with the
 // generated Zod schema.
@@ -35,3 +37,5 @@ export const problemDetailsSchema = z
     }),
   })
   .meta({ id: 'ProblemDetails' });
+
+export type ProblemDetailsBody = z.infer<typeof problemDetailsSchema>;

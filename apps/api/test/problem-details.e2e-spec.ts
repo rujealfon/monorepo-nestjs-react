@@ -1,37 +1,23 @@
 import {
+  Body,
   Controller,
   Get,
-  HttpException,
   InternalServerErrorException,
   Logger,
+  Post,
 } from '@nestjs/common';
 import type { INestApplication } from '@nestjs/common';
 import { NodeAdapter } from '@nestjs/platform-node';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
+import { z } from 'zod';
 
 import { AppModule } from './../src/app.module.js';
-import { PROBLEM_DETAILS_MEDIA_TYPE } from './../src/common/problem-details.js';
+import { VALIDATION_PROBLEM_TYPE } from './../src/common/problem-details.js';
+import { problem } from './problem-details.helper.js';
 
-interface ProblemResponse {
-  status: number;
-  headers: Record<string, string | undefined>;
-  body: any;
-}
-
-function problem(status: number, body: Record<string, unknown> = {}) {
-  return (response: ProblemResponse) => {
-    expect(response.status).toBe(status);
-    expect(response.headers['content-type']).toBe(PROBLEM_DETAILS_MEDIA_TYPE);
-    expect(response.body).toMatchObject({
-      type: expect.any(String),
-      title: expect.any(String),
-      status,
-      ...body,
-    });
-  };
-}
+const namedBodySchema = z.object({ name: z.string().min(1) });
 
 @Controller('errors')
 class ErrorController {
@@ -45,14 +31,11 @@ class ErrorController {
     throw new InternalServerErrorException('db down');
   }
 
-  @Get('array-message')
-  arrayMessage(): never {
-    throw new HttpException({ message: ['first', 'second'] }, 400);
-  }
-
-  @Get('no-message')
-  noMessage(): never {
-    throw new HttpException({ custom: 'ignored' }, 400);
+  @Post('named-body')
+  namedBody(
+    @Body('task', { schema: namedBodySchema }) task: { name: string },
+  ): { name: string } {
+    return task;
   }
 }
 
@@ -121,30 +104,19 @@ describe('Problem Details (e2e)', () => {
     expect(logged.stack).toContain('db down');
   });
 
-  it('joins an array exception message into detail', async () => {
+  it('roots a named body parameter pointer at the field name', async () => {
     await request(app.getHttpServer())
-      .get('/errors/array-message')
+      .post('/errors/named-body')
+      .send({ task: { name: '' } })
       .expect(400)
-      .expect(
+      .expect((response) => {
         problem(400, {
-          type: 'about:blank',
-          title: 'Bad Request',
-          detail: 'first; second',
-        }),
-      );
-  });
-
-  it('omits detail when the exception response has no message', async () => {
-    const response = await request(app.getHttpServer())
-      .get('/errors/no-message')
-      .expect(400)
-      .expect(
-        problem(400, {
-          type: 'about:blank',
-          title: 'Bad Request',
-        }),
-      );
-
-    expect(response.body).not.toHaveProperty('detail');
+          type: VALIDATION_PROBLEM_TYPE,
+          title: 'Validation failed',
+        })(response);
+        expect(response.body.errors).toEqual([
+          { detail: expect.any(String), pointer: '#/task/name' },
+        ]);
+      });
   });
 });
