@@ -1,6 +1,6 @@
 # Generate response schemas in `pnpm api-types` and replace the hand parsers
 
-Status: ready-for-agent
+Status: resolved
 
 Spec: `../spec.md` (Decisions → Generated response schemas; output in Research record)
 
@@ -57,3 +57,13 @@ Spec: `../spec.md` (Decisions → Generated response schemas; output in Research
   react-doctor && pnpm test:coverage`; app coverage stays above its thresholds.
 - PR body states the gzipped JS before and after `pnpm --filter app build` (expected
   about +7.7 KB).
+
+## Comments
+
+Implemented in `06f708e` on `feat/api-contract`. `zod` moved into the catalog,
+`@hey-api/openapi-ts@0.99.0` generates `src/shared/api/zod-schemas/zod.gen.ts` after
+`openapi-typescript`, `api-types.ts` exports `zTask`/`zProblemDetails` with `Exact`
+checks, hand parsers are gone, and lint/CI/ignore configs cover the generated file and
+forbid classic `zod`. Acceptance checks (malformed/extra-field tasks, extra-member error
+body, temporary `done` removal failure and revert, lint probe, idempotent `api-types`)
+passed. Measured app JS gzip: 129,491 → 135,711 bytes (~+6.2 KB; Vite 130.91 → 137.19 kB).

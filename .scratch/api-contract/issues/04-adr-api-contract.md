@@ -1,6 +1,6 @@
 # ADR: the API contract (generated schemas, Problem Details errors)
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 03
 
 Spec: `../spec.md`
@@ -19,3 +19,9 @@ repo owner.
 
 Write it after 01–03 land so it describes what shipped; check every claim against the
 merged code.
+
+## Comments
+
+Implemented in `3f8ad57` on `feat/api-contract`, with measurement wording corrected in
+`110f7b6` to scope the ~7.7 KB gzipped figure to `zTask.parse` and record the measured
+~+6.2 KB app bundle delta.

@@ -1,6 +1,6 @@
 # App: parse error bodies as Problem Details
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01, 02
 
 Spec: `../spec.md` (Decisions → Problem Details)
@@ -32,3 +32,13 @@ Spec: `../spec.md` (Decisions → Problem Details)
   an unknown `type` URI (generic path, no throw) and a body that is not Problem Details.
 - `pnpm check-types` and `pnpm test:coverage` pass; app coverage stays above the
   thresholds in `apps/app/vitest.config.ts`.
+
+## Comments
+
+Implemented in `217fbf0` on `feat/api-contract`, with review cleanup in `110f7b6`.
+`ApiError` exposes `body: ApiErrorBody | undefined` via `zProblemDetails.safeParse` and
+keeps `raw`; the default `Accept` header is `application/json, application/problem+json`;
+`VALIDATION_PROBLEM_TYPE` is exported from `#/shared/api`; `mutationErrorMessage` joins
+validation `errors[].detail` values, falls back to `detail` then the generic message, and
+keeps the 404 message. `api-client.test.ts` and `task-mutations.test.ts` cover the ticket
+cases; `pnpm test:coverage` passes (branches 45.45% against the 45% threshold).

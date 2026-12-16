@@ -1,6 +1,6 @@
 # API: answer every error as Problem Details
 
-Status: ready-for-agent
+Status: resolved
 
 Spec: `../spec.md` (Decisions → Problem Details)
 
@@ -65,3 +65,18 @@ Merging this alone breaks the app's 400 messages (`mutationErrorMessage` reads
 does not make the deploy atomic: if the SPA and API deploy separately, tabs still on the
 old bundle show the generic error message until reloaded. That degrades without
 crashing; say so in the PR body.
+
+## Comments
+
+Implemented in `e9153bc` on `feat/api-contract`, with follow-up review fixes in
+`110f7b6` and `2d7f3db`. `ProblemDetailsValidationPipe` subclasses
+`StandardSchemaValidationPipe` because its default exception discards the raw Standard
+Schema issues and argument metadata; it maps body issues to `{ detail, pointer }`
+(prefixed for named `@Body('field')`), params to `{ detail, parameter }`, and keeps an
+equivalent `maxErrorMessagesLength` cap with an omitted entry. `ProblemDetailsFilter`
+emits `application/problem+json` with `about:blank` errors, strips 5xx detail and logs
+every 5xx stack; `problemDetailsSchema` uses `ProblemDetails` and plain-string `type`,
+and `docs/problems/validation-error.md` documents the validation type. Filter/pipe unit
+tests and e2e cases (existing 400/404 including past-32-bit 404s, unknown route,
+malformed JSON, oversized body, real-adapter 5xx/named body) pass, along with
+`test/openapi.e2e-spec.ts` and root hand-off checks.
