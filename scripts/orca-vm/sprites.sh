@@ -453,7 +453,10 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
       return 1
     fi
   done
-  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --stdin \
+  # The bundle goes up as a file, not on stdin: flyctl reattaches a dropped exec only when
+  # it forwards no stdin, and this one runs for minutes.
+  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --no-stdin \
+    --file "$tmp/repo.bundle:/tmp/orca-repo-${stamp}.bundle" \
     --file "$tmp/identity.env:/tmp/orca-identity-${stamp}.env" \
     -e "BUNDLE_FILE=/tmp/orca-repo-${stamp}.bundle" \
     -e "IDENTITY_FILE=/tmp/orca-identity-${stamp}.env" \
@@ -461,21 +464,20 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
     -e "BUNDLE_NOTE=${note}" \
     -e "BUNDLE_DIRTY=${dirty}" \
     "$@" \
-    -- bash -lc "$remote" < "$tmp/repo.bundle" >&2 || rc=$?
+    -- bash -lc "$remote" </dev/null >&2 || rc=$?
   rm -rf "$tmp"
   trap - TERM INT HUP
   return "$rc"
 }
 
-# The remote half of the checkout: it reads the bundle from stdin, installs Orca, fetches
+# The remote half of the checkout: it checks the uploaded bundle, installs Orca, fetches
 # the bundle into the project root, restores the Git identity, and records Claude Code's
 # onboarding and project trust. Single-quoted with all $ left for the Sprite.
 # shellcheck disable=SC2016
 remote_build='set -euo pipefail
 SECONDS=0
-head -c "$BUNDLE_SIZE" > "$BUNDLE_FILE"
-[ "$(wc -c < "$BUNDLE_FILE")" = "$BUNDLE_SIZE" ] \
-  || { echo "[sprites] error: the repository arrived incomplete ($(wc -c < "$BUNDLE_FILE") of $BUNDLE_SIZE bytes); try again" >&2; false; }
+[ "$(wc -c < "$BUNDLE_FILE" 2>/dev/null || echo 0)" = "$BUNDLE_SIZE" ] \
+  || { echo "[sprites] error: the repository arrived incomplete ($(wc -c < "$BUNDLE_FILE" 2>/dev/null || echo 0) of $BUNDLE_SIZE bytes); try again" >&2; false; }
 for tool in curl jq; do
   command -v "$tool" >/dev/null 2>&1 \
     || { echo "[sprites] error: $tool is not on the Sprite; the Sprites 2 base image should provide it" >&2; false; }
@@ -528,7 +530,8 @@ if [ -s "$IDENTITY_FILE" ]; then . "$IDENTITY_FILE"; fi
 git init --quiet "$ORCA_PROJECT_ROOT"
 cd "$ORCA_PROJECT_ROOT"
 git fetch --quiet --force --update-head-ok "$BUNDLE_FILE" "refs/heads/*:refs/heads/*" "refs/remotes/origin/*:refs/remotes/origin/*" "refs/tags/*:refs/tags/*"
-rm -f "$BUNDLE_FILE"
+# Uploaded files may belong to root in the sticky /tmp, as the identity file can.
+rm -f "$BUNDLE_FILE" 2>/dev/null || sudo -n rm -f "$BUNDLE_FILE" 2>/dev/null || true
 rm -f "$IDENTITY_FILE" 2>/dev/null || sudo -n rm -f "$IDENTITY_FILE" 2>/dev/null || true
 if git show-ref --verify --quiet "refs/heads/$ORCA_REPO_REF"; then
   git switch --force --quiet "$ORCA_REPO_REF"
@@ -756,14 +759,22 @@ on_sprite() { # on_sprite <script>: runs bash on the Sprite in the checkout, std
     -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1"
 }
 
+# Like on_sprite with no stdin, so flyctl reattaches the exec if the connection drops: for
+# the long steps that need no input.
+on_sprite_no_stdin() { # on_sprite_no_stdin <script>
+  check_env_value "PROJECT_ROOT" "$project_root"
+  "$fly_bin" sprites exec -o "$org" -s "$name" --no-port-forward --no-stdin \
+    -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1" </dev/null
+}
+
 prepare_checkout() { # prepare_checkout <name>: the checkout's own setup, after the checkout
   local target="$1"
   # Both run from the checkout, so an older branch without them fails here, not silently.
   log "installing Node, pnpm, dependencies and Postgres on ${target}"
-  on_sprite './scripts/orca-vm/sprite-services.sh' </dev/null >&2 \
+  on_sprite_no_stdin './scripts/orca-vm/sprite-services.sh' >&2 \
     || die "the workspace setup failed (does the checked-out branch have scripts/orca-vm/sprite-services.sh?)"
   log "parking origin on ${target} until Git is signed in (run scripts/orca-vm/sprite-git-login.sh there)"
-  on_sprite './scripts/orca-vm/sprite-git-login.sh --park' </dev/null >&2 \
+  on_sprite_no_stdin './scripts/orca-vm/sprite-git-login.sh --park' >&2 \
     || die "could not park the origin remote (does the checked-out branch have scripts/orca-vm/sprite-git-login.sh?)"
   # Agent tooling and skills only warn on failure and keep the Sprite.
   # shellcheck source=scripts/orca-vm/agent-tooling.sh
