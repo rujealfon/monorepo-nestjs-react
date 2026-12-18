@@ -13,7 +13,8 @@
 #     /home/sprite/.orca-serve.sh, make its URL public, wait for the listener, and mint the
 #     pairing code with `orca pair` on that live service. The code must come from the
 #     running service: the `--recipe-json` one-shot mints an offer bound to its own
-#     runtime, and the supervised server that replaces it refuses that offer;
+#     runtime, and the supervised server that replaces it refuses that offer. The service
+#     runs with --no-pairing where Orca has it, so a restart does not drop that code;
 #  4. install Node 24, the pinned pnpm and the workspace's dependencies, provision Postgres
 #     18 as one cluster owned by the Sprite user (role, password and development database
 #     app/app/app on 127.0.0.1:5432, matching compose.yaml, since the image has no Docker),
@@ -623,13 +624,19 @@ write_sprite_scripts() { # write_sprite_scripts <name> <url>: the service script
     || { log "error: could not create a temporary directory for the service scripts"; return 1; }
   [ -n "$tmp" ] || { log "error: could not create a temporary directory for the service scripts"; return 1; }
   # The service runs the supervised server: no --recipe-json and no stdout redirect, so it
-  # holds the listener instead of printing once and exiting.
+  # holds the listener instead of printing once and exiting. It runs with --no-pairing where
+  # that Orca has it: from Orca 1.4.312 a start that makes a pairing offer first drops an
+  # unused one, so a restart before Orca pairs would kill the code create or resume minted
+  # with `orca pair` (the Sprites plugin 0.6.2 fix). Checked at each start, so an upgraded
+  # Orca picks it up.
   {
     printf '#!/bin/bash\n'
     printf '# Written by scripts/orca-vm/sprites.sh: the Sprite service http.\n'
     printf 'set -uo pipefail\n'
     printf 'export PATH="$HOME/.local/bin:/usr/local/bin:/usr/bin:/bin"\n'
-    printf 'exec orca serve --supervise --port %q --project-root %q --pairing-address %q\n' \
+    printf 'supervise_args=(--supervise)\n'
+    printf 'case "$(orca serve --help 2>&1 || true)" in *--no-pairing*) supervise_args+=(--no-pairing) ;; esac\n'
+    printf 'exec orca serve "${supervise_args[@]}" --port %q --project-root %q --pairing-address %q\n' \
       "$port" "$project_root" "${public_url/https:\/\//wss://}"
   } > "$tmp/orca-serve.sh"
   cat > "$tmp/orca-keep-awake.sh" <<'AWAKE'
