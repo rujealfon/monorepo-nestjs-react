@@ -2,9 +2,9 @@
 # Provisions a Fly.io Sprite for this repository. The orca.yaml `sprites` recipe runs it
 # after the checkout (sprites.sh registers the resulting services from the host side).
 # Idempotent: a second run checks each piece and changes nothing.
-#  - Node 22 (a version package.json's engines allow; the Sprite image ships Node 24) and
-#    the pnpm pinned in packageManager, in ~/.local/bin, which comes first on the Sprite's
-#    PATH.
+#  - Node 24 (pinned here, so the workspace does not depend on the Node the Sprite image
+#    ships; package.json's engines allow it) and the pnpm pinned in packageManager, in
+#    ~/.local/bin, which comes first on the Sprite's PATH.
 #  - The workspace's dependencies, with `pnpm install --frozen-lockfile`.
 #  - Postgres 18, the same major as compose.yaml's postgres:18-alpine, as one cluster
 #    owned by the Sprite user at ~/.local/share/monorepo-nestjs-react/postgres/18. The
@@ -23,7 +23,7 @@ case "${1:-}" in
   *) echo "usage: $0 [--toolchain]" >&2; exit 2 ;;
 esac
 
-node_version=22.23.5
+node_version=24.24.0
 pg_major=18
 data_root="${HOME}/.local/share/monorepo-nestjs-react"
 bin_dir="${HOME}/.local/bin"
@@ -37,7 +37,7 @@ log() { printf '[sprite-services] %s\n' "$*"; }
 
 mkdir -p "$bin_dir"
 
-# Node 22 and pnpm.
+# Node 24 and pnpm.
 node_dir="${HOME}/.local/share/node-v${node_version}"
 if [ ! -x "${node_dir}/bin/node" ]; then
   log "installing Node ${node_version}"

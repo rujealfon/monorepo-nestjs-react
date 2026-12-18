@@ -14,7 +14,7 @@
 #     pairing code with `orca pair` on that live service. The code must come from the
 #     running service: the `--recipe-json` one-shot mints an offer bound to its own
 #     runtime, and the supervised server that replaces it refuses that offer;
-#  4. install Node 22, the pinned pnpm and the workspace's dependencies, provision Postgres
+#  4. install Node 24, the pinned pnpm and the workspace's dependencies, provision Postgres
 #     18 as one cluster owned by the Sprite user (role, password and development database
 #     app/app/app on 127.0.0.1:5432, matching compose.yaml, since the image has no Docker),
 #     copy apps/api/.env from its example, park the `origin` remote
