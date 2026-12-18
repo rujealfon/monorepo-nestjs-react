@@ -426,9 +426,17 @@ git_identity_file() {
 human_size() { LC_ALL=C awk -v b="$1" 'BEGIN { split("B KB MB GB", u); i = 1; while (b >= 1024 && i < 4) { b /= 1024; i++ } printf (i == 1 ? "%d %s" : "%.1f %s"), b, u[i] }'; }
 
 push_file() { # push_file <name> <local> <remote>: copies one file to the Sprite, with retries
-  local target="$1" src="$2" dest="$3" attempt=1 out
+  # It streams over a short exec's stdin, not `fly sprites file push`, whose upload answers
+  # HTTP 408 for a bundle of under 1 MB on a slow link. The size check catches a cut stream.
+  local target="$1" src="$2" dest="$3" attempt=1 out size
+  size="$(wc -c < "$src" | tr -d ' ')"
   while :; do
-    out="$("$fly_bin" sprites file push -o "$org" -s "$target" "$src" "$dest" 2>&1)" && return 0
+    out="$("$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --stdin --timeout 2m \
+      -e "DEST=${dest}" -e "SIZE=${size}" \
+      -- bash -c 'set -euo pipefail; umask 077; cat > "$DEST.part"
+        got="$(wc -c < "$DEST.part")"
+        [ "$got" = "$SIZE" ] || { rm -f "$DEST.part"; echo "got ${got} of ${SIZE} bytes" >&2; exit 1; }
+        mv -f "$DEST.part" "$DEST"' < "$src" 2>&1)" && return 0
     if [ "$attempt" -ge 4 ]; then
       printf '%s\n' "$out" >&2
       log "error: could not upload ${src##*/} to ${target} after ${attempt} tries"
@@ -468,9 +476,8 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
       return 1
     fi
   done
-  # The bundle goes up as a file, not on stdin: flyctl reattaches a dropped exec only when
-  # it forwards no stdin, and this one runs for minutes. The upload is its own retried step,
-  # because a slow link can time it out (HTTP 408) even for a small bundle.
+  # The files go up first, in short retried execs, so the build below forwards no stdin:
+  # flyctl reattaches a dropped exec only then, and the build runs for minutes.
   if ! push_file "$target" "$tmp/repo.bundle" "/tmp/orca-repo-${stamp}.bundle" \
     || ! push_file "$target" "$tmp/identity.env" "/tmp/orca-identity-${stamp}.env"; then
     rm -rf "$tmp"
@@ -550,8 +557,7 @@ if [ -s "$IDENTITY_FILE" ]; then . "$IDENTITY_FILE"; fi
 git init --quiet "$ORCA_PROJECT_ROOT"
 cd "$ORCA_PROJECT_ROOT"
 git fetch --quiet --force --update-head-ok "$BUNDLE_FILE" "refs/heads/*:refs/heads/*" "refs/remotes/origin/*:refs/remotes/origin/*" "refs/tags/*:refs/tags/*"
-# Uploaded files may belong to root in the sticky /tmp, as the identity file can.
-rm -f "$BUNDLE_FILE" 2>/dev/null || sudo -n rm -f "$BUNDLE_FILE" 2>/dev/null || true
+rm -f "$BUNDLE_FILE"
 rm -f "$IDENTITY_FILE" 2>/dev/null || sudo -n rm -f "$IDENTITY_FILE" 2>/dev/null || true
 if git show-ref --verify --quiet "refs/heads/$ORCA_REPO_REF"; then
   git switch --force --quiet "$ORCA_REPO_REF"
