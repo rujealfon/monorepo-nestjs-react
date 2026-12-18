@@ -406,43 +406,11 @@ orca_app_version() { # orca_app_version <Orca.app>: its version, if it is Orca's
     && "$pb" -c 'Print :CFBundleShortVersionString' "$plist" 2>/dev/null
 }
 
-# The refs to recreate on the Sprite, one "<object> <refname>" per line: local branches and
-# tags, and origin's remote-tracking branches unless the Sprite fetches origin itself (pass
-# "fetched"), which also leaves out those of branches deleted on origin since.
-list_refs() { # list_refs <file> [fetched]
-  local spaces=(refs/heads refs/tags)
-  [ "${2:-}" = fetched ] || spaces+=(refs/remotes/origin)
-  git -C "$repo_dir" for-each-ref --format='%(objectname) %(refname)' "${spaces[@]}" \
-    | grep -v ' refs/remotes/origin/HEAD$' > "$1" || true
-}
-
-# When origin is a repository anyone can read, the Sprite fetches it from there and this
-# computer sends only what origin lacks: a slow or lossy uplink cannot carry a whole bundle.
-# It prints origin's tips that exist here, one per line, and fails when origin cannot be read
-# without credentials (a private repository), so the whole repository is bundled instead.
-origin_base() {
-  [ -n "$repo_url" ] || return 1
-  local tips
-  tips="$(GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/echo SSH_ASKPASS=/bin/echo \
-    git -C "$repo_dir" -c credential.helper= ls-remote --heads --tags "$repo_url" 2>/dev/null \
-    | awk '{print $1}' | sort -u)" || return 1
-  [ -n "$tips" ] || return 1
-  printf '%s\n' "$tips" | while read -r sha; do
-    git -C "$repo_dir" cat-file -e "${sha}^{commit}" 2>/dev/null && printf '%s\n' "$sha"
-  done
-  return 0
-}
-
-make_bundle() { # make_bundle <file> <refs-file> [base-tips-file]: an empty file when origin has it all
-  local out rc=0 input
-  input="$( { awk '{print $2}' "$2"; echo HEAD
-              [ -z "${3:-}" ] || sed 's/^/^/' "$3"; } )"
-  if [ -n "${3:-}" ] && [ "$(printf '%s\n' "$input" | git -C "$repo_dir" rev-list --count --stdin 2>/dev/null)" = 0 ] \
-     && [ -z "$(printf '%s\n' "$input" | git -C "$repo_dir" rev-list --objects --stdin 2>/dev/null | head -n 1)" ]; then
-    : > "$1"
-    return 0
-  fi
-  out="$(printf '%s\n' "$input" | git -C "$repo_dir" bundle create "$1" --stdin 2>&1)" || rc=$?
+make_bundle() {
+  local out rc=0
+  out="$( { git -C "$repo_dir" for-each-ref --format='%(refname)' refs/heads refs/remotes/origin refs/tags \
+              | grep -v '^refs/remotes/origin/HEAD$'; echo HEAD; } \
+          | git -C "$repo_dir" bundle create "$1" --stdin 2>&1)" || rc=$?
   [ "$rc" = 0 ] || { printf '%s\n' "$out" >&2; log "error: could not bundle ${repo_dir}"; }
   return "$rc"
 }
@@ -457,59 +425,26 @@ git_identity_file() {
 
 human_size() { LC_ALL=C awk -v b="$1" 'BEGIN { split("B KB MB GB", u); i = 1; while (b >= 1024 && i < 4) { b /= 1024; i++ } printf (i == 1 ? "%d %s" : "%.1f %s"), b, u[i] }'; }
 
-push_file() { # push_file <name> <local> <remote>: copies one file to the Sprite, with retries
-  # It streams over a short exec's stdin, not `fly sprites file push`, whose upload answers
-  # HTTP 408 for a bundle of under 1 MB on a slow link. The size check catches a cut stream.
-  local target="$1" src="$2" dest="$3" attempt=1 out size
-  size="$(wc -c < "$src" | tr -d ' ')"
-  while :; do
-    out="$("$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --stdin --timeout 2m \
-      -e "DEST=${dest}" -e "SIZE=${size}" \
-      -- bash -c 'set -euo pipefail; umask 077; cat > "$DEST.part"
-        got="$(wc -c < "$DEST.part")"
-        [ "$got" = "$SIZE" ] || { rm -f "$DEST.part"; echo "got ${got} of ${SIZE} bytes" >&2; exit 1; }
-        mv -f "$DEST.part" "$DEST"' < "$src" 2>&1)" && return 0
-    if [ "$attempt" -ge 4 ]; then
-      printf '%s\n' "$out" >&2
-      log "error: could not upload ${src##*/} to ${target} after ${attempt} tries"
-      return 1
-    fi
-    log "upload of ${src##*/} failed (try ${attempt} of 4); retrying in $((attempt * 5))s"
-    sleep "$((attempt * 5))"
-    attempt=$((attempt + 1))
-  done
-}
-
 with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sends the bundle
   local target="$1" remote="$2"
   shift 2
-  local tmp rc=0 stamp size note dirty=0 base_url="" base_note=""
+  local tmp rc=0 stamp size note dirty=0
   tmp="$(umask 077; mktemp -d "${TMPDIR:-/tmp}/orca-sprites.XXXXXX")"
   # exit, not just clean up: a signal from Orca's timeout must not let the build continue
   # and print a recipe JSON after Orca gave up, which would orphan the Sprite.
   trap 'rm -rf "$tmp"; exit 143' TERM INT HUP
-  if origin_base > "$tmp/base.txt"; then
-    base_url="$repo_url"
-    list_refs "$tmp/refs.txt" fetched
-  else
-    rm -f "$tmp/base.txt"
-    list_refs "$tmp/refs.txt"
-  fi
-  if ! make_bundle "$tmp/repo.bundle" "$tmp/refs.txt" ${base_url:+"$tmp/base.txt"} \
-     || ! git_identity_file "$tmp/identity.env"; then
+  if ! make_bundle "$tmp/repo.bundle" || ! git_identity_file "$tmp/identity.env"; then
     rm -rf "$tmp"
     trap - TERM INT HUP
     return 1
   fi
   size="$(wc -c < "$tmp/repo.bundle" | tr -d ' ')"
-  [ -z "$base_url" ] || base_note="origin plus "
-  note="$(git -C "$repo_dir" rev-parse --short HEAD) from ${base_note}this computer ($(human_size "$size"))"
+  note="$(git -C "$repo_dir" rev-parse --short HEAD) from this computer ($(human_size "$size"))"
   [ -z "$(git -C "$repo_dir" status --porcelain --untracked-files=no 2>/dev/null)" ] || dirty=1
   stamp="$(date +%s)-$RANDOM$RANDOM"
   # fly sprites exec -e splits on commas; every value below carries no comma. A value that
   # does is a local problem, so clean up the bundle before failing instead of leaving it.
   for pair in "BUNDLE_FILE=/tmp/orca-repo-${stamp}.bundle" "IDENTITY_FILE=/tmp/orca-identity-${stamp}.env" \
-    "REFS_FILE=/tmp/orca-refs-${stamp}.txt" "BASE_URL=${base_url}" \
     "BUNDLE_SIZE=${size}" "BUNDLE_NOTE=${note}" "BUNDLE_DIRTY=${dirty}"; do
     if ! comma_free "${pair%%=*}" "${pair#*=}"; then
       log "error: ${pair%%=*} must not contain a comma (fly sprites exec -e splits on commas): ${pair#*=}"
@@ -518,40 +453,29 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
       return 1
     fi
   done
-  # The files go up first, in short retried execs, so the build below forwards no stdin:
-  # flyctl reattaches a dropped exec only then, and the build runs for minutes.
-  # An empty bundle means origin already has everything: there is nothing to send.
-  if { [ "$size" != 0 ] && ! push_file "$target" "$tmp/repo.bundle" "/tmp/orca-repo-${stamp}.bundle"; } \
-    || ! push_file "$target" "$tmp/refs.txt" "/tmp/orca-refs-${stamp}.txt" \
-    || ! push_file "$target" "$tmp/identity.env" "/tmp/orca-identity-${stamp}.env"; then
-    rm -rf "$tmp"
-    trap - TERM INT HUP
-    return 1
-  fi
-  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --no-stdin \
+  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --stdin \
+    --file "$tmp/identity.env:/tmp/orca-identity-${stamp}.env" \
     -e "BUNDLE_FILE=/tmp/orca-repo-${stamp}.bundle" \
     -e "IDENTITY_FILE=/tmp/orca-identity-${stamp}.env" \
-    -e "REFS_FILE=/tmp/orca-refs-${stamp}.txt" \
-    -e "BASE_URL=${base_url}" \
     -e "BUNDLE_SIZE=${size}" \
     -e "BUNDLE_NOTE=${note}" \
     -e "BUNDLE_DIRTY=${dirty}" \
     "$@" \
-    -- bash -lc "$remote" </dev/null >&2 || rc=$?
+    -- bash -lc "$remote" < "$tmp/repo.bundle" >&2 || rc=$?
   rm -rf "$tmp"
   trap - TERM INT HUP
   return "$rc"
 }
 
-# The remote half of the checkout: it checks the uploaded bundle, installs Orca, fetches
-# origin (when BASE_URL is set) and the bundle into the project root, recreates the refs,
-# restores the Git identity, and records Claude Code's onboarding and project trust.
-# Single-quoted with all $ left for the Sprite.
+# The remote half of the checkout: it reads the bundle from stdin, installs Orca, fetches
+# the bundle into the project root, restores the Git identity, and records Claude Code's
+# onboarding and project trust. Single-quoted with all $ left for the Sprite.
 # shellcheck disable=SC2016
 remote_build='set -euo pipefail
 SECONDS=0
-[ "$BUNDLE_SIZE" = 0 ] || [ "$(wc -c < "$BUNDLE_FILE" 2>/dev/null || echo 0)" = "$BUNDLE_SIZE" ] \
-  || { echo "[sprites] error: the repository arrived incomplete ($(wc -c < "$BUNDLE_FILE" 2>/dev/null || echo 0) of $BUNDLE_SIZE bytes); try again" >&2; false; }
+head -c "$BUNDLE_SIZE" > "$BUNDLE_FILE"
+[ "$(wc -c < "$BUNDLE_FILE")" = "$BUNDLE_SIZE" ] \
+  || { echo "[sprites] error: the repository arrived incomplete ($(wc -c < "$BUNDLE_FILE") of $BUNDLE_SIZE bytes); try again" >&2; false; }
 for tool in curl jq; do
   command -v "$tool" >/dev/null 2>&1 \
     || { echo "[sprites] error: $tool is not on the Sprite; the Sprites 2 base image should provide it" >&2; false; }
@@ -603,23 +527,8 @@ SECONDS=0
 if [ -s "$IDENTITY_FILE" ]; then . "$IDENTITY_FILE"; fi
 git init --quiet "$ORCA_PROJECT_ROOT"
 cd "$ORCA_PROJECT_ROOT"
-# Objects first: origin over the network of the Sprite, then what only this computer had.
-# The refs file then sets the branches and tags (and, without BASE_URL, the remote-tracking
-# branches) as they are locally.
-if [ -n "${BASE_URL:-}" ]; then
-  git fetch --quiet --force --no-tags "$BASE_URL" "+refs/heads/*:refs/remotes/origin/*" "+refs/tags/*:refs/orca-base/tags/*" \
-    || { echo "[sprites] error: could not fetch $BASE_URL from the Sprite" >&2; false; }
-fi
-if [ "$BUNDLE_SIZE" != 0 ]; then
-  git bundle unbundle "$BUNDLE_FILE" >/dev/null \
-    || { echo "[sprites] error: the repository bundle does not apply (has origin changed since your last fetch? run git fetch and try again)" >&2; false; }
-fi
-while read -r obj ref; do
-  [ -n "$ref" ] || continue
-  git update-ref "$ref" "$obj" 2>/dev/null || echo "[sprites]       skipped $ref: $obj is not on the Sprite" >&2
-done < "$REFS_FILE"
-git for-each-ref --format="delete %(refname)" refs/orca-base | git update-ref --stdin
-rm -f "$BUNDLE_FILE" "$REFS_FILE"
+git fetch --quiet --force --update-head-ok "$BUNDLE_FILE" "refs/heads/*:refs/heads/*" "refs/remotes/origin/*:refs/remotes/origin/*" "refs/tags/*:refs/tags/*"
+rm -f "$BUNDLE_FILE"
 rm -f "$IDENTITY_FILE" 2>/dev/null || sudo -n rm -f "$IDENTITY_FILE" 2>/dev/null || true
 if git show-ref --verify --quiet "refs/heads/$ORCA_REPO_REF"; then
   git switch --force --quiet "$ORCA_REPO_REF"
@@ -847,22 +756,14 @@ on_sprite() { # on_sprite <script>: runs bash on the Sprite in the checkout, std
     -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1"
 }
 
-# Like on_sprite with no stdin, so flyctl reattaches the exec if the connection drops: for
-# the long steps that need no input.
-on_sprite_no_stdin() { # on_sprite_no_stdin <script>
-  check_env_value "PROJECT_ROOT" "$project_root"
-  "$fly_bin" sprites exec -o "$org" -s "$name" --no-port-forward --no-stdin \
-    -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1" </dev/null
-}
-
 prepare_checkout() { # prepare_checkout <name>: the checkout's own setup, after the checkout
   local target="$1"
   # Both run from the checkout, so an older branch without them fails here, not silently.
   log "installing Node, pnpm, dependencies and Postgres on ${target}"
-  on_sprite_no_stdin './scripts/orca-vm/sprite-services.sh' >&2 \
+  on_sprite './scripts/orca-vm/sprite-services.sh' </dev/null >&2 \
     || die "the workspace setup failed (does the checked-out branch have scripts/orca-vm/sprite-services.sh?)"
   log "parking origin on ${target} until Git is signed in (run scripts/orca-vm/sprite-git-login.sh there)"
-  on_sprite_no_stdin './scripts/orca-vm/sprite-git-login.sh --park' >&2 \
+  on_sprite './scripts/orca-vm/sprite-git-login.sh --park' </dev/null >&2 \
     || die "could not park the origin remote (does the checked-out branch have scripts/orca-vm/sprite-git-login.sh?)"
   # Agent tooling and skills only warn on failure and keep the Sprite.
   # shellcheck source=scripts/orca-vm/agent-tooling.sh
