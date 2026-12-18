@@ -425,6 +425,21 @@ git_identity_file() {
 
 human_size() { LC_ALL=C awk -v b="$1" 'BEGIN { split("B KB MB GB", u); i = 1; while (b >= 1024 && i < 4) { b /= 1024; i++ } printf (i == 1 ? "%d %s" : "%.1f %s"), b, u[i] }'; }
 
+push_file() { # push_file <name> <local> <remote>: copies one file to the Sprite, with retries
+  local target="$1" src="$2" dest="$3" attempt=1 out
+  while :; do
+    out="$("$fly_bin" sprites file push -o "$org" -s "$target" "$src" "$dest" 2>&1)" && return 0
+    if [ "$attempt" -ge 4 ]; then
+      printf '%s\n' "$out" >&2
+      log "error: could not upload ${src##*/} to ${target} after ${attempt} tries"
+      return 1
+    fi
+    log "upload of ${src##*/} failed (try ${attempt} of 4); retrying in $((attempt * 5))s"
+    sleep "$((attempt * 5))"
+    attempt=$((attempt + 1))
+  done
+}
+
 with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sends the bundle
   local target="$1" remote="$2"
   shift 2
@@ -454,10 +469,15 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
     fi
   done
   # The bundle goes up as a file, not on stdin: flyctl reattaches a dropped exec only when
-  # it forwards no stdin, and this one runs for minutes.
+  # it forwards no stdin, and this one runs for minutes. The upload is its own retried step,
+  # because a slow link can time it out (HTTP 408) even for a small bundle.
+  if ! push_file "$target" "$tmp/repo.bundle" "/tmp/orca-repo-${stamp}.bundle" \
+    || ! push_file "$target" "$tmp/identity.env" "/tmp/orca-identity-${stamp}.env"; then
+    rm -rf "$tmp"
+    trap - TERM INT HUP
+    return 1
+  fi
   "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --no-stdin \
-    --file "$tmp/repo.bundle:/tmp/orca-repo-${stamp}.bundle" \
-    --file "$tmp/identity.env:/tmp/orca-identity-${stamp}.env" \
     -e "BUNDLE_FILE=/tmp/orca-repo-${stamp}.bundle" \
     -e "IDENTITY_FILE=/tmp/orca-identity-${stamp}.env" \
     -e "BUNDLE_SIZE=${size}" \
