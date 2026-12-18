@@ -14,7 +14,7 @@
 #     pairing code with `orca pair` on that live service. The code must come from the
 #     running service: the `--recipe-json` one-shot mints an offer bound to its own
 #     runtime, and the supervised server that replaces it refuses that offer;
-#  4. install Node 22, the pinned pnpm and the workspace's dependencies, provision Postgres
+#  4. install Node 24, the pinned pnpm and the workspace's dependencies, provision Postgres
 #     18 as one cluster owned by the Sprite user (role, password and development database
 #     app/app/app on 127.0.0.1:5432, matching compose.yaml, since the image has no Docker),
 #     copy apps/api/.env from its example, park the `origin` remote
@@ -38,8 +38,8 @@
 #  SPRITES_NAME_PREFIX (default orca), SPRITES_PORT / ORCA_PORT (default 8080),
 #  SPRITES_PROJECT_ROOT (default /home/sprite/<repo folder>),
 #  SPRITES_ORCA_VERSION / ORCA_VERSION (default 1.4.256), SPRITES_KEEP_AWAKE,
-#  SPRITES_CPUS / SPRITES_RAM_GB / SPRITES_DISK_GB (unset: the beta default
-#    8 vCPU, 8 GB RAM, 100 GB disk), SPRITES_SWAP_GB (unset: the image's own
+#  SPRITES_RAM_GB (default 16), SPRITES_CPUS / SPRITES_DISK_GB (unset: the beta
+#    default 8 vCPU, 100 GB disk), SPRITES_SWAP_GB (unset: the image's own
 #    512 MB swap partition).
 #
 # Stdout carries only the recipe JSON; progress goes to stderr.
@@ -71,10 +71,11 @@ postgres_bin="/usr/lib/postgresql/18/bin"
 port="${SPRITES_PORT:-${ORCA_PORT:-8080}}"
 case "$port" in '' | *[!0-9]*) die "the Sprite port must be a number, not ${port}" ;; esac
 
-# Optional Sprite size, in the units `fly sprites create` takes. Unset means the Sprites 2
-# beta default: 8 vCPU, 8 GB RAM, 100 GB disk. The disk can grow but never shrink.
+# Sprite size, in the units `fly sprites create` takes. RAM defaults to 16 GB (the Sprites 2
+# beta default is 8 GB); unset CPUs and disk keep the beta default: 8 vCPU, 100 GB disk.
+# The disk can grow but never shrink.
 cpus="${SPRITES_CPUS:-}"
-ram_gb="${SPRITES_RAM_GB:-}"
+ram_gb="${SPRITES_RAM_GB:-16}"
 disk_gb="${SPRITES_DISK_GB:-}"
 case "$cpus" in '' | *[!0-9]* | 0) [ -z "$cpus" ] || die "SPRITES_CPUS must be a whole number of vCPUs, not ${cpus}" ;; esac
 case "$ram_gb" in '' | *[!0-9.]* | *.*.* | 0 | 0.0) [ -z "$ram_gb" ] || die "SPRITES_RAM_GB must be a number of GiB, not ${ram_gb}" ;; esac
