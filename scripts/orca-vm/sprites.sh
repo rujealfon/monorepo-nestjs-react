@@ -107,6 +107,38 @@ need_fly() {
 }
 need_node() { command -v node >/dev/null 2>&1 || die "node is not on PATH; the recipe uses it to read and write JSON"; }
 
+# fly_retry <fly args...>: runs flyctl, retrying on a transient network error from the
+# Sprites API (a TLS handshake or dial timeout, a reset connection, a 408/502/503/504). Only
+# for calls that are safe to repeat: config updates, lists, file pushes, service
+# register/start/stop. Never `sprites create` (its own already-exists handling decides
+# reuse) or an exec that runs a build. Output goes to the caller's stdout and stderr as
+# usual; SPRITES_FLY_RETRIES (default 4) attempts, 2 s apart and growing.
+fly_retry() {
+  local attempts="${SPRITES_FLY_RETRIES:-4}" n=1 delay=2 rc err
+  case "$attempts" in '' | *[!0-9]* | 0) attempts=4 ;; esac
+  err="$(umask 077; mktemp "${TMPDIR:-/tmp}/orca-sprites-fly.XXXXXX")"
+  while :; do
+    rc=0
+    "$fly_bin" "$@" 2>"$err" || rc=$?
+    if [ "$rc" = 0 ]; then
+      cat "$err" >&2
+      rm -f "$err"
+      return 0
+    fi
+    if [ "$n" -ge "$attempts" ] || ! grep -qiE \
+        'TLS handshake timeout|i/o timeout|connection reset|connection refused|unexpected EOF|EOF$|no such host|server misbehaving|context deadline exceeded|Client\.Timeout|50[234] |Bad Gateway|Service Unavailable|Gateway Timeout|HTTP 408' \
+        "$err"; then
+      cat "$err" >&2
+      rm -f "$err"
+      return "$rc"
+    fi
+    log "flyctl ${1:-} ${2:-} ${3:-} hit a network error (attempt ${n}/${attempts}); retrying in ${delay}s: $(grep -v -e '^[[:space:]]*$' "$err" | tail -n 1)"
+    sleep "$delay"
+    n=$((n + 1))
+    delay=$((delay * 2))
+  done
+}
+
 # check_fly_version: create only. Failing here beats a cryptic stream error three steps in.
 check_fly_version() {
   local v major minor patch
@@ -230,8 +262,9 @@ sprite_name_for() { # sprite_name_for <instance-id>: the Sprites 2 sprite name
 
 sprite_url() { # sprite_url <name>: its URL, empty when no sprite has that exact name
   local out
-  out="$("$fly_bin" sprites list -o "$org" --prefix "$1" --json 2>&1)" \
-    || die "could not list Sprites in ${org}: ${out}"
+  # stdout only: flyctl's warnings on stderr would break the JSON parse below.
+  out="$(fly_retry sprites list -o "$org" --prefix "$1" --json)" \
+    || die "could not list Sprites in ${org} (flyctl's error is above)"
   printf '%s' "$out" | node -e '
     let d = ""; process.stdin.on("data", c => d += c).on("end", () => {
       let j; try { j = JSON.parse(d); } catch { process.exit(2); }
@@ -452,7 +485,11 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
       return 1
     fi
   done
-  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --stdin \
+  # The bundle is uploaded with --file, not piped on stdin: flyctl reconnects a dropped exec
+  # session and resumes its output, but never one whose stdin it was forwarding, and this
+  # exec runs for minutes. --no-stdin keeps it that way when Orca gives the script a pipe.
+  "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward --no-stdin \
+    --file "$tmp/repo.bundle:/tmp/orca-repo-${stamp}.bundle" \
     --file "$tmp/identity.env:/tmp/orca-identity-${stamp}.env" \
     -e "BUNDLE_FILE=/tmp/orca-repo-${stamp}.bundle" \
     -e "IDENTITY_FILE=/tmp/orca-identity-${stamp}.env" \
@@ -460,20 +497,19 @@ with_checkout() { # with_checkout <name> <remote-script> [fly exec args...]: sen
     -e "BUNDLE_NOTE=${note}" \
     -e "BUNDLE_DIRTY=${dirty}" \
     "$@" \
-    -- bash -lc "$remote" < "$tmp/repo.bundle" >&2 || rc=$?
+    -- bash -lc "$remote" </dev/null >&2 || rc=$?
   rm -rf "$tmp"
   trap - TERM INT HUP
   return "$rc"
 }
 
-# The remote half of the checkout: it reads the bundle from stdin, installs Orca, fetches
+# The remote half of the checkout: it checks the uploaded bundle's size, installs Orca, fetches
 # the bundle into the project root, restores the Git identity, and records Claude Code's
 # onboarding and project trust. Single-quoted with all $ left for the Sprite.
 # shellcheck disable=SC2016
 remote_build='set -euo pipefail
 SECONDS=0
-head -c "$BUNDLE_SIZE" > "$BUNDLE_FILE"
-[ "$(wc -c < "$BUNDLE_FILE")" = "$BUNDLE_SIZE" ] \
+[ -f "$BUNDLE_FILE" ] && [ "$(wc -c < "$BUNDLE_FILE")" = "$BUNDLE_SIZE" ] \
   || { echo "[sprites] error: the repository arrived incomplete ($(wc -c < "$BUNDLE_FILE") of $BUNDLE_SIZE bytes); try again" >&2; false; }
 for tool in curl jq; do
   command -v "$tool" >/dev/null 2>&1 \
@@ -604,7 +640,7 @@ new_sprite() {
 
 build_sprite() {
   local target="$1" args=()
-  "$fly_bin" sprites config update -o "$org" "$target" --url-auth public >&2 \
+  fly_retry sprites config update -o "$org" "$target" --url-auth public >&2 \
     || die "could not give Sprite ${target} a public URL"
   args+=(-e "ORCA_VERSION=${orca_version}")
   args+=(-e "ORCA_VERSION_FROM=${orca_version_from}")
@@ -613,7 +649,27 @@ build_sprite() {
   [ -z "$repo_url" ] || args+=(-e "ORCA_REPO_URL=${repo_url}")
   [ -z "$origin_head" ] || args+=(-e "ORCA_ORIGIN_HEAD=${origin_head}")
   [ -z "$server_base" ] || args+=(-e "ORCA_SERVER_BASE=${server_base}")
-  with_checkout "$target" "$remote_build" "${args[@]}" >&2
+  # A long exec streaming the bundle is the call most exposed to a flaky link: flyctl does
+  # not reconnect a session whose stdin was forwarded. remote_build can safely run again
+  # (fresh Orca install, git init and fetch, reset --hard), so a dropped session is retried;
+  # any other failure is not. Output still streams to stderr; a copy is kept to classify it.
+  local attempt=1 attempts="${SPRITES_FLY_RETRIES:-4}" rc build_log
+  case "$attempts" in '' | *[!0-9]* | 0) attempts=4 ;; esac
+  build_log="$(umask 077; mktemp "${TMPDIR:-/tmp}/orca-sprites-build.XXXXXX")"
+  while :; do
+    rc=0
+    with_checkout "$target" "$remote_build" "${args[@]}" 2>&1 | tee "$build_log" >&2 || rc="${PIPESTATUS[0]}"
+    [ "$rc" = 0 ] && { rm -f "$build_log"; return 0; }
+    if [ "$attempt" -ge "$attempts" ] || ! grep -qiE \
+        'connection to session .* lost|TLS handshake timeout|i/o timeout|connection reset|unexpected EOF|context deadline exceeded|50[234] |Bad Gateway|Service Unavailable|Gateway Timeout|HTTP 408' \
+        "$build_log"; then
+      rm -f "$build_log"
+      return "$rc"
+    fi
+    log "the checkout's connection to ${target} dropped (attempt ${attempt}/${attempts}); sending it again"
+    attempt=$((attempt + 1))
+    sleep 3
+  done
 }
 
 write_sprite_scripts() { # write_sprite_scripts <name> <url>: the service scripts, pushed to the Sprite
@@ -651,17 +707,17 @@ while :; do
   sleep 15
 done
 AWAKE
-  if ! "$fly_bin" sprites file push -o "$org" -s "$target" -p "$tmp/orca-serve.sh" "$serve_script" >&2; then
+  if ! fly_retry sprites file push -o "$org" -s "$target" -p "$tmp/orca-serve.sh" "$serve_script" >&2; then
     log "error: could not upload ${serve_script} to ${target}"
     rm -rf "$tmp"
     return 1
   fi
-  if ! "$fly_bin" sprites file push -o "$org" -s "$target" -p "$tmp/orca-keep-awake.sh" "$awake_script" >&2; then
+  if ! fly_retry sprites file push -o "$org" -s "$target" -p "$tmp/orca-keep-awake.sh" "$awake_script" >&2; then
     log "error: could not upload ${awake_script} to ${target}"
     rm -rf "$tmp"
     return 1
   fi
-  if ! "$fly_bin" sprites exec -o "$org" -s "$target" --no-port-forward \
+  if ! fly_retry sprites exec -o "$org" -s "$target" --no-port-forward \
       -- bash -lc "sudo -n chown \"\$(id -un):\$(id -gn)\" ${serve_script} ${awake_script} && chmod 700 ${serve_script} ${awake_script}" >&2; then
     log "error: could not make the service scripts executable on ${target}"
     rm -rf "$tmp"
@@ -705,11 +761,11 @@ serve_sprite() { # serve_sprite <name> <url>: the supervised service, then its p
   if ! write_sprite_scripts "$target" "$url"; then
     die "could not upload the service scripts to ${target}"
   fi
-  if ! "$fly_bin" sprites services register -o "$org" -s "$target" "$service_name" \
+  if ! fly_retry sprites services register -o "$org" -s "$target" "$service_name" \
       --port "$port" --protocol http --cwd "$remote_home" --restart always -- "$serve_script" >&2; then
     die "could not register the ${service_name} service on ${target}"
   fi
-  if ! "$fly_bin" sprites config update -o "$org" "$target" --url-auth public >&2; then
+  if ! fly_retry sprites config update -o "$org" "$target" --url-auth public >&2; then
     die "could not make Sprite ${target}'s URL public"
   fi
   if ! wait_service_port "$target"; then
@@ -723,7 +779,7 @@ serve_sprite() { # serve_sprite <name> <url>: the supervised service, then its p
     die "orca pair failed on ${target}: ${pairing_url}"
   fi
   if [ "$keep_awake" = 1 ]; then
-    "$fly_bin" sprites services register -o "$org" -s "$target" "$awake_service_name" \
+    fly_retry sprites services register -o "$org" -s "$target" "$awake_service_name" \
       --cwd "$remote_home" --restart always -- "$awake_script" >&2 \
       || log "warning: could not register the keep-awake service; the Sprite may sleep while an agent works"
   fi
@@ -741,7 +797,7 @@ start_postgres() { # start_postgres <name>: register the cluster's service, then
   local target="$1"
   log "starting Postgres on ${target}"
   # sprite-services.sh writes the wrapper, so this runs after the checkout's setup.
-  "$fly_bin" sprites services register -o "$org" -s "$target" "$postgres_service_name" \
+  fly_retry sprites services register -o "$org" -s "$target" "$postgres_service_name" \
     --cwd "$remote_home" --restart always -- "$postgres_script" >&2 \
     || { log "error: could not register the ${postgres_service_name} service on ${target}"; return 1; }
   wait_postgres "$target" && return 0
@@ -755,14 +811,21 @@ on_sprite() { # on_sprite <script>: runs bash on the Sprite in the checkout, std
     -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1"
 }
 
+on_sprite_long() { # on_sprite_long <script>: on_sprite without stdin, for minutes-long steps
+  # flyctl reconnects a dropped session only when it is not forwarding stdin.
+  check_env_value "PROJECT_ROOT" "$project_root"
+  "$fly_bin" sprites exec -o "$org" -s "$name" --no-port-forward --no-stdin \
+    -e "PROJECT_ROOT=${project_root}" -- bash -lc "set -euo pipefail; cd \"\$PROJECT_ROOT\"; $1" </dev/null
+}
+
 prepare_checkout() { # prepare_checkout <name>: the checkout's own setup, after the checkout
   local target="$1"
   # Both run from the checkout, so an older branch without them fails here, not silently.
   log "installing Node, pnpm, dependencies and Postgres on ${target}"
-  on_sprite './scripts/orca-vm/sprite-services.sh' </dev/null >&2 \
+  on_sprite_long './scripts/orca-vm/sprite-services.sh' >&2 \
     || die "the workspace setup failed (does the checked-out branch have scripts/orca-vm/sprite-services.sh?)"
   log "parking origin on ${target} until Git is signed in (run scripts/orca-vm/sprite-git-login.sh there)"
-  on_sprite './scripts/orca-vm/sprite-git-login.sh --park' </dev/null >&2 \
+  on_sprite_long './scripts/orca-vm/sprite-git-login.sh --park' >&2 \
     || die "could not park the origin remote (does the checked-out branch have scripts/orca-vm/sprite-git-login.sh?)"
   # Agent tooling and skills only warn on failure and keep the Sprite.
   # shellcheck source=scripts/orca-vm/agent-tooling.sh
