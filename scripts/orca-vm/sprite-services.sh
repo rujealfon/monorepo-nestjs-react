@@ -2,18 +2,19 @@
 # Provisions a Fly.io Sprite for this repository. The orca.yaml `sprites` recipe runs it
 # after the checkout (sprites.sh registers the resulting services from the host side).
 # Idempotent: a second run checks each piece and changes nothing.
-#  - Node 24 (pinned here, so the workspace does not depend on the Node the Sprite image
-#    ships; package.json's engines allow it) and the pnpm pinned in packageManager, in
-#    ~/.local/bin, which comes first on the Sprite's PATH.
-#  - The workspace's dependencies, with `pnpm install --frozen-lockfile`.
+#  - Bun at the version pinned in packageManager, which installs, runs and tests the
+#    workspace, and Node 24 (pinned here) for the tools whose bin scripts start with a node
+#    shebang and for the recipe's own JSON helpers. Both go in ~/.local/bin, which comes
+#    first on the Sprite's PATH.
+#  - The workspace's dependencies, with `bun install --frozen-lockfile`.
 #  - Postgres 18, the same major as compose.yaml's postgres:18-alpine, as one cluster
 #    owned by the Sprite user at ~/.local/share/monorepo-nestjs-react/postgres/18. The
 #    image has no Docker, so this replaces the compose container. Role, password and
 #    development database are app/app/app, as in compose, on 127.0.0.1:5432, which is what
-#    apps/api/test/database-url.ts defaults to: the e2e setup drops and recreates app_test
+#    apps/api/test/database-url.ts defaults to: the e2e preload drops and recreates app_test
 #    on the same cluster. Data is lost when the Sprite is destroyed, by design.
 #  - apps/api/.env copied from .env.example when missing (an existing one is kept).
-# With --toolchain it installs only Node and pnpm.
+# With --toolchain it installs only Node and Bun.
 set -euo pipefail
 
 toolchain_only=0
@@ -35,9 +36,10 @@ repo_root="$(git rev-parse --show-toplevel)"
 
 log() { printf '[sprite-services] %s\n' "$*"; }
 
-mkdir -p "$bin_dir"
+# Node and Bun unpack into ~/.local/share, which a bare image may not have yet.
+mkdir -p "$bin_dir" "${HOME}/.local/share"
 
-# Node 24 and pnpm.
+# Node 24 and Bun.
 node_dir="${HOME}/.local/share/node-v${node_version}"
 if [ ! -x "${node_dir}/bin/node" ]; then
   log "installing Node ${node_version}"
@@ -59,22 +61,48 @@ done
 export PATH="${bin_dir}:${PATH}"
 hash -r
 
-pnpm_version="$(node -p 'require(process.argv[1]).packageManager.split("@")[1]' "${repo_root}/package.json")"
-if [ "$(pnpm --version 2>/dev/null || true)" != "$pnpm_version" ]; then
-  log "installing pnpm ${pnpm_version}"
-  npm install --global --prefix "${HOME}/.local" --silent "pnpm@${pnpm_version}"
-  hash -r
+package_manager="$(node -p 'require(process.argv[1]).packageManager' "${repo_root}/package.json")"
+case "$package_manager" in
+  bun@*) bun_version="${package_manager#bun@}" ;;
+  *) log "error: packageManager is ${package_manager}, not bun@<version>"; exit 1 ;;
+esac
+# The release zip, checked against the release's SHASUMS256.txt like Node's tarball. Each
+# version gets its own directory, so a bump installs beside the old one.
+bun_dir="${HOME}/.local/share/bun-v${bun_version}"
+if [ ! -x "${bun_dir}/bun" ]; then
+  log "installing Bun ${bun_version}"
+  arch="$(uname -m | sed 's/x86_64/x64/; s/arm64/aarch64/')"
+  asset="bun-linux-${arch}"
+  release="https://github.com/oven-sh/bun/releases/download/bun-v${bun_version}"
+  dl="$(mktemp -d)"
+  curl -fsSL -o "${dl}/${asset}.zip" "${release}/${asset}.zip"
+  curl -fsSL -o "${dl}/SHASUMS256.txt" "${release}/SHASUMS256.txt"
+  (cd "$dl" && grep -E "  ${asset}\.zip\$" SHASUMS256.txt | sha256sum --check --quiet)
+  # unzip is not in every image; Python's zipfile does the same, without the mode bits.
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -q "${dl}/${asset}.zip" -d "$dl"
+  else
+    python3 -m zipfile -e "${dl}/${asset}.zip" "$dl"
+  fi
+  chmod 755 "${dl}/${asset}/bun"
+  rm -rf "$bun_dir"
+  mv "${dl}/${asset}" "$bun_dir"
+  rm -rf "$dl"
 fi
+# bunx is bun under another name, as Bun's own installer sets it up.
+ln -sfn "${bun_dir}/bun" "${bin_dir}/bun"
+ln -sfn "${bun_dir}/bun" "${bin_dir}/bunx"
+hash -r
 if [ "$toolchain_only" = 1 ]; then
-  log "ready: Node $(node --version), pnpm $(pnpm --version)"
+  log "ready: Node $(node --version), Bun $(bun --version)"
   exit 0
 fi
 
 # Dependencies, installed the way CI installs them: a Sprite workspace is only useful with
 # node_modules, and a lockfile out of step with package.json should fail here, not later.
-log "installing dependencies with pnpm (this can take a few minutes)"
-(cd "$repo_root" && pnpm install --frozen-lockfile) \
-  || { log "error: pnpm install --frozen-lockfile failed"; exit 1; }
+log "installing dependencies with Bun"
+(cd "$repo_root" && bun install --frozen-lockfile) \
+  || { log "error: bun install --frozen-lockfile failed"; exit 1; }
 
 # Postgres. The Sprite has no init system: block package start scripts, and stop
 # postgresql-common from creating its own cluster, because the cluster below is ours and
@@ -136,7 +164,7 @@ fi
 } >"$postgres_script"
 chmod 700 "$postgres_script"
 
-# The app database, and only that: apps/api/test/global-setup.ts drops and creates
+# The app database, and only that: apps/api/test/e2e-preload.ts drops and creates
 # app_test itself, through the same superuser. The cluster in this script runs only long
 # enough to create it: the `postgres` service the host-side recipe registers keeps it up.
 pg_ctl="${pg_bin}/pg_ctl"
@@ -167,11 +195,11 @@ stop_boot
 started=0
 trap - EXIT
 
-# The API and `pnpm --filter api migration:run` both read apps/api/.env; it already points
+# The API and `bun run --filter api migration:run` both read apps/api/.env (Bun loads it); it already points
 # at this cluster. An existing file is kept.
 if [ -f "${repo_root}/apps/api/.env.example" ] && [ ! -f "${repo_root}/apps/api/.env" ]; then
   cp "${repo_root}/apps/api/.env.example" "${repo_root}/apps/api/.env"
   log "created apps/api/.env from .env.example"
 fi
 
-log "ready: Node $(node --version), pnpm $(pnpm --version), Postgres ${pg_major} for the postgres service on 127.0.0.1:5432"
+log "ready: Node $(node --version), Bun $(bun --version), Postgres ${pg_major} for the postgres service on 127.0.0.1:5432"

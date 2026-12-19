@@ -29,16 +29,16 @@ Run a task for one app with a filter, e.g. `bun run --filter api dev`.
 
 [`orca.yaml`](orca.yaml) offers Orca's Run on → Per-Workspace Environment → Sprites, which
 runs the workspace on a Fly.io Sprite (the Sprites 2 beta, driven with `fly sprites`) and
-installs Node, the pinned pnpm and Postgres 18 there; see
+installs Node, the pinned Bun and Postgres 18 there; see
 [`scripts/orca-vm/sprites.sh`](scripts/orca-vm/sprites.sh). Creating one needs flyctl
 0.5.34 or newer, the version the Sprites 2 docs require (`fly version update`).
 
 The Sprite runs its own Postgres 18 — role, password and database `app` on
 127.0.0.1:5432, matching `compose.yaml` — because `docker compose` cannot run there. The
 workspace's dependencies are installed for you; the database stays empty until
-`pnpm --filter api migration:run`. Connect with
+`bun run --filter api migration:run`. Connect with
 `psql postgres://app:app@127.0.0.1:5432/app`: the socket is not in `/var/run/postgresql`,
-and `pnpm db:*` still only drives Docker. The data lives on the Sprite's disk and goes away
+and `bun run db:*` still only drives Docker. The data lives on the Sprite's disk and goes away
 when the Sprite is destroyed; two worktrees on one Sprite cannot run the e2e suite at the
 same time because both drop `app_test`. `origin` stays parked on the Sprite until you run
 [`scripts/orca-vm/sprite-git-login.sh`](scripts/orca-vm/sprite-git-login.sh) in a
