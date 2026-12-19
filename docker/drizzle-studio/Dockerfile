@@ -1,4 +1,4 @@
-# Drizzle Studio for local development (`pnpm db:studio` from the repo root).
+# Drizzle Studio for local development (`bun run db:studio` from the repo root).
 # It installs its own copy of drizzle-kit: the host's node_modules are built for
 # macOS and won't run in this Linux container. compose.yaml mounts the API's
 # drizzle.config.ts and src/ read-only at /app.

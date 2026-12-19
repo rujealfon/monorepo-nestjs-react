@@ -1,5 +1,5 @@
 // The API's request and response types, generated from its OpenAPI document
-// (`pnpm api-types` from the repo root writes the `*.gen.ts` files). Import API
+// (`bun run api-types` from the repo root writes the `*.gen.ts` files). Import API
 // types and schemas from here, never from the generated files, and never
 // hand-write them.
 import type * as z from 'zod/mini'

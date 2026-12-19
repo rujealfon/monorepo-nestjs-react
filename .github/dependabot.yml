@@ -8,12 +8,13 @@
 # and revert.
 version: 2
 updates:
-  # pnpm workspace: the root entry covers the root lockfile, each app's
-  # package.json, and the `catalog:` of pnpm-workspace.yaml. Do not also list
-  # /apps/*: a per-directory entry edits apps/*/package.json without
-  # pnpm-lock.yaml, which fails the `pnpm install --frozen-lockfile` step and
+  # Bun workspace: the root entry covers bun.lock and each app's package.json.
+  # The `catalog:` in the root package.json's `workspaces` has not been seen
+  # updated by Dependabot yet; bump typescript and zod there by hand if not.
+  # Do not also list /apps/*: a per-directory entry edits apps/*/package.json
+  # without bun.lock, which fails `bun install --frozen-lockfile` and
   # duplicates the root update.
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
@@ -24,8 +25,9 @@ updates:
       prefix-development: build
       include: scope
     ignore:
-      # TypeScript 7.0 dropped the programmatic compiler API `nest build` needs;
-      # Nest expects it back in 7.1. Re-evaluate once Nest CLI supports TS 7.1.
+      # TypeScript 7.0 dropped the programmatic compiler API the Nest CLI needs.
+      # The API no longer runs `nest build` (Bun runs src/), but `nest g` still
+      # uses the CLI. Re-evaluate once Nest CLI supports TS 7.1.
       - dependency-name: typescript
         versions: ['>=7.0.0']
       # semantic-release 26 requires Node >= 26.13, while release.yml runs

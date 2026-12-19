@@ -142,7 +142,7 @@ describe('OpenAPI (e2e)', () => {
   });
 
   // The React app generates its types from the committed file.
-  it('matches the committed openapi.json (run `pnpm api-types`)', async () => {
+  it('matches the committed openapi.json (run `bun run api-types`)', async () => {
     const { body: served } = await request(app.getHttpServer())
       .get('/openapi.json')
       .expect(200);

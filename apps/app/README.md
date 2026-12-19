@@ -4,16 +4,16 @@ Client-only single-page app: React 19, Vite, [TanStack Router](https://tanstack.
 
 ## Commands
 
-Run from the repo root (`pnpm dev` starts this app and the API together), or for this app alone:
+Run from the repo root (`bun run dev` starts this app and the API together), or for this app alone:
 
 ```bash
-pnpm --filter app dev               # http://localhost:5173
-pnpm --filter app build
-pnpm --filter app lint             # oxlint + Steiger (FSD structure)
-pnpm --filter app format            # oxfmt + oxlint --fix
-pnpm --filter app check-types
-pnpm --filter app test            # Vitest unit tests
-pnpm --filter app generate-routes   # regenerate src/app/routeTree.gen.ts
+bun run --filter app dev               # http://localhost:5173
+bun run --filter app build
+bun run --filter app lint             # oxlint + Steiger (FSD structure)
+bun run --filter app format            # oxfmt + oxlint --fix
+bun run --filter app check-types
+bun run --filter app test            # Vitest unit tests
+bun run --filter app generate-routes   # regenerate src/app/routeTree.gen.ts
 ```
 
 ## Structure

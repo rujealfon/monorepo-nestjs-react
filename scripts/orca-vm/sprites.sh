@@ -15,7 +15,7 @@
 #     running service: the `--recipe-json` one-shot mints an offer bound to its own
 #     runtime, and the supervised server that replaces it refuses that offer. The service
 #     runs with --no-pairing where Orca has it, so a restart does not drop that code;
-#  4. install Node 24, the pinned pnpm and the workspace's dependencies, provision Postgres
+#  4. install Node 24, the pinned Bun and the workspace's dependencies, provision Postgres
 #     18 as one cluster owned by the Sprite user (role, password and development database
 #     app/app/app on 127.0.0.1:5432, matching compose.yaml, since the image has no Docker),
 #     copy apps/api/.env from its example, park the `origin` remote
@@ -766,7 +766,7 @@ on_sprite() { # on_sprite <script>: runs bash on the Sprite in the checkout, std
 prepare_checkout() { # prepare_checkout <name>: the checkout's own setup, after the checkout
   local target="$1"
   # Both run from the checkout, so an older branch without them fails here, not silently.
-  log "installing Node, pnpm, dependencies and Postgres on ${target}"
+  log "installing Node, Bun, dependencies and Postgres on ${target}"
   on_sprite './scripts/orca-vm/sprite-services.sh' </dev/null >&2 \
     || die "the workspace setup failed (does the checked-out branch have scripts/orca-vm/sprite-services.sh?)"
   log "parking origin on ${target} until Git is signed in (run scripts/orca-vm/sprite-git-login.sh there)"

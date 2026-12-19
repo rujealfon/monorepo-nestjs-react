@@ -2,7 +2,7 @@
 #
 # Run on → Per-Workspace Environment → Sprites (monorepo-nestjs-react). It runs the same
 # phases as the installed Fly.io Sprites plugin's recipe, driven with `fly sprites` (the
-# Sprites 2 public beta), then installs Node and the pinned pnpm and parks origin until you
+# Sprites 2 public beta), then installs Node and the pinned Bun and parks origin until you
 # sign Git in on the Sprite; see scripts/orca-vm/sprites.sh.
 environmentRecipes:
   - id: sprites
