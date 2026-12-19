@@ -64,7 +64,7 @@ When you're ready to deploy your NestJS application to production, there are som
 If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
 
 ```bash
-$ pnpm install -g @nestjs/mau
+$ bun add --global @nestjs/mau
 $ mau deploy
 ```
 
@@ -96,7 +96,7 @@ It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writ
 Or do it by hand:
 
 ```bash
-$ pnpm install @nestjs/observe
+$ bun add @nestjs/observe
 ```
 
 Then follow the [setup guide](https://docs.nestjs.com/observability/sdk) - it takes a single import and an app key.
