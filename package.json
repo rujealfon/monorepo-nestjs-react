@@ -30,6 +30,7 @@
     "test:coverage": "bun run --workspaces --if-present test:coverage",
     "test:e2e": "bun run --filter api test:e2e",
     "test:e2e:coverage": "bun run --filter api test:e2e:coverage",
+    "test:e2e:bun": "bun run --filter api test:e2e:bun",
     "api-types": "bun run --filter api openapi:emit && bun run --filter app api-types:generate",
     "format": "bun run --workspaces --if-present format",
     "db:up": "docker compose up -d --wait",

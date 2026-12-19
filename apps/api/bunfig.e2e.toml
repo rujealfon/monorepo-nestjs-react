@@ -1,0 +1,9 @@
+# `bun run test:e2e:bun`: the e2e suite under `bun test`, so CI also checks the
+# code Bun's transpiler emits (decorator metadata included), which production
+# runs. Vitest (vitest.config.e2e.ts) stays the coverage gate. `bun test` finds
+# only .test/.spec names, so the script lists the specs.
+[test]
+# Vitest's `globals: true`: describe, it, expect and vi without imports.
+globals = "vitest"
+# One process, files in order: the suites share one database.
+preload = ["./test/bun-e2e-preload.ts"]

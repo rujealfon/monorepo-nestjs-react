@@ -21,6 +21,7 @@
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
     "test:e2e": "bun --bun vitest run --config ./vitest.config.e2e.ts",
     "test:e2e:coverage": "bun --bun vitest run --config ./vitest.config.e2e.ts --coverage",
+    "test:e2e:bun": "bun --config=bunfig.e2e.toml test ./test/*.e2e-spec.ts",
     "migration:generate": "drizzle-kit generate",
     "migration:create": "drizzle-kit generate --custom",
     "migration:run": "bun src/database/migrate.ts",

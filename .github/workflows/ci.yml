@@ -45,6 +45,9 @@ jobs:
       - run: bun run test:coverage
       # The API's e2e tests with coverage; thresholds in apps/api/vitest.config.e2e.ts.
       - run: bun run test:e2e:coverage
+      # The same e2e suite under `bun test`, which compiles it with Bun's own
+      # transpiler (what production runs) instead of SWC; no coverage here.
+      - run: bun run test:e2e:bun
       # Also after a failed test step, to see what lost coverage; not when a
       # newer push cancelled the run.
       - uses: actions/upload-artifact@v7
