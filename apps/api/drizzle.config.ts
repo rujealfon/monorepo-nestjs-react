@@ -1,7 +1,7 @@
 import { defineConfig } from 'drizzle-kit';
 
-// Used by drizzle-kit: `pnpm migration:generate` here, and Drizzle Studio in
-// Docker (`pnpm db:studio` from the repo root), which sets DATABASE_URL itself.
+// Used by drizzle-kit: `bun run migration:generate` here, and Drizzle Studio in
+// Docker (`bun run db:studio` from the repo root), which sets DATABASE_URL itself.
 // drizzle-kit loads .env from this directory.
 export default defineConfig({
   dialect: 'postgresql',

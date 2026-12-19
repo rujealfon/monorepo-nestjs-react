@@ -1,8 +1,14 @@
 {
   "mcpServers": {
     "shadcn": {
-      "command": "pnpm",
-      "args": ["--dir", "apps/app", "exec", "shadcn", "mcp"]
+      "command": "bun",
+      "args": [
+        "x",
+        "--cwd",
+        "apps/app",
+        "shadcn",
+        "mcp"
+      ]
     },
     "context7": {
       "type": "http",

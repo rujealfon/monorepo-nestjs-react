@@ -1,6 +1,6 @@
 # monorepo-nestjs-react
 
-pnpm workspace managed with [Turborepo](https://turborepo.com).
+[Bun](https://bun.com) workspace: Bun installs, runs and tests both apps.
 
 | Path        | What                                       | Dev URL               |
 | ----------- | ------------------------------------------ | --------------------- |
@@ -10,20 +10,20 @@ pnpm workspace managed with [Turborepo](https://turborepo.com).
 
 ## Commands
 
-Run from the repo root (Node ^24.15.0 or >= 26, pnpm 12):
+Run from the repo root (Bun >= 1.5):
 
 ```sh
-pnpm install
-pnpm dev           # run both apps in watch mode
-pnpm build
-pnpm lint
-pnpm format:check  # verify formatting
-pnpm check-types
-pnpm test          # unit tests
-pnpm test:e2e      # API e2e tests
+bun install
+bun run dev           # run both apps in watch mode
+bun run build         # build the SPA (the API runs from source)
+bun run lint
+bun run format:check  # verify formatting
+bun run check-types
+bun run test          # unit tests
+bun run test:e2e      # API e2e tests
 ```
 
-Run a task for one app with a filter, e.g. `pnpm turbo dev --filter=api`.
+Run a task for one app with a filter, e.g. `bun run --filter api dev`.
 
 ## Orca Sprite workspaces
 
@@ -69,6 +69,6 @@ Writing a PR so it releases correctly:
 
 Operating it:
 
-- Preview the next release from an up-to-date `main` with `GITHUB_TOKEN=$(gh auth token) pnpm release --dry-run`. It creates no tag or release, but it does fetch tags and notes. Run it only on `main`: from another branch it force-updates your local `main` and then exits without a preview.
+- Preview the next release from an up-to-date `main` with `GITHUB_TOKEN=$(gh auth token) bun run release --dry-run`. It creates no tag or release, but it does fetch tags and notes. Run it only on `main`: from another branch it force-updates your local `main` and then exits without a preview.
 - If the tag was pushed but creating the release failed, a re-run treats the tag as released and does nothing. Create the release for that tag by hand, or, while `main` still points at it, delete the tag and run it again.
 - If `main` moves before the release job checks out, that run exits without tagging and the next successful push releases both.

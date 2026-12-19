@@ -28,33 +28,33 @@
 ## Project setup
 
 ```bash
-$ pnpm install
+$ bun install
 ```
 
 ## Compile and run the project
 
 ```bash
 # development
-$ pnpm run start
+$ bun run start
 
 # watch mode
-$ pnpm run start:dev
+$ bun run dev
 
-# production mode
-$ pnpm run start:prod
+# production mode (Bun runs src/ directly; there is no build step)
+$ NODE_ENV=production bun run start
 ```
 
 ## Run tests
 
 ```bash
 # unit tests
-$ pnpm run test
+$ bun run test
 
 # e2e tests
-$ pnpm run test:e2e
+$ bun run test:e2e
 
 # test coverage
-$ pnpm run test:coverage
+$ bun run test:coverage
 ```
 
 ## Deployment
@@ -91,7 +91,7 @@ To add it to this project, run this and approve the code it prints at [observe.n
 $ npx @nestjs/observe link
 ```
 
-It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which every `nest start` script (`start`, `start:dev`, `start:debug`) then loads. In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
+It installs `@nestjs/observe`, wires it into `AppModule` and `main.ts`, and writes the app key and secret into `.env`, which Bun loads for every script that starts the app (`start`, `dev`, `start:debug`). In production, set `OBSERVE_APP_KEY` and `OBSERVE_APP_SECRET` in the environment instead.
 
 Or do it by hand:
 

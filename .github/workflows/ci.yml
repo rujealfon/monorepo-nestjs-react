@@ -34,19 +34,17 @@ jobs:
           --health-retries 10
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6 # version comes from packageManager in package.json
-      - uses: actions/setup-node@v7
+      - uses: oven-sh/setup-bun@v2
         with:
-          node-version: 24
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm check-types
-      # Unit tests with coverage; fails below the app's thresholds in apps/app/vitest.config.ts.
-      - run: pnpm test:coverage
-      # The API's e2e tests with coverage; thresholds in apps/api/vitest.config.e2e.ts.
-      - run: pnpm test:e2e:coverage
+          bun-version-file: package.json # packageManager
+      - run: bun install --frozen-lockfile
+      - run: bun run lint
+      - run: bun run format:check
+      - run: bun run check-types
+      # Unit tests with coverage; fails below the app's thresholds in apps/app/bunfig.toml.
+      - run: bun run test:coverage
+      # The API's e2e tests with coverage; thresholds in apps/api/bunfig.e2e.toml.
+      - run: bun run test:e2e:coverage
       # Also after a failed test step, to see what lost coverage; not when a
       # newer push cancelled the run.
       - uses: actions/upload-artifact@v7
@@ -58,15 +56,15 @@ jobs:
             apps/api/coverage-e2e/
           if-no-files-found: ignore
           retention-days: 7
-      - run: pnpm build
+      - run: bun run build
       # The committed OpenAPI document, the app's generated API types and its
       # generated Zod response schemas must match the API's current routes and
       # schemas.
       - name: Check generated API types are current
         run: |
-          pnpm api-types
+          bun run api-types
           test -z "$(git status --porcelain -- apps/api/openapi.json apps/app/src/shared/api/api-schema.gen.ts apps/app/src/shared/api/zod-schemas/zod.gen.ts)" \
-            || { git status --short -- apps/api/openapi.json apps/app/src/shared/api/api-schema.gen.ts apps/app/src/shared/api/zod-schemas/zod.gen.ts; echo "::error::Generated API types or schemas are stale: run 'pnpm api-types' and commit the result."; exit 1; }
+            || { git status --short -- apps/api/openapi.json apps/app/src/shared/api/api-schema.gen.ts apps/app/src/shared/api/zod-schemas/zod.gen.ts; echo "::error::Generated API types or schemas are stale: run 'bun run api-types' and commit the result."; exit 1; }
       # Advisory for now: reports React issues without failing the check.
       # Last, so a tool crash cannot skip the required checks above.
-      - run: pnpm react-doctor -- --blocking none
+      - run: bun run react-doctor --blocking none

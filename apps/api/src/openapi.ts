@@ -33,7 +33,7 @@ export function isOpenApiEnabled(app: INestApplication): boolean {
  * Builds the OpenAPI document from the routes and their zod schemas
  * (`@Body({ schema })`, `@ApiOkResponse({ standardSchema })`), which are
  * derived from the Drizzle tables. Shared by `setupOpenApi()` and
- * `pnpm openapi:emit`, so the served and committed documents match.
+ * `bun run openapi:emit`, so the served and committed documents match.
  */
 export function buildOpenApiDocument(app: INestApplication): OpenAPIObject {
   const config = new DocumentBuilder()

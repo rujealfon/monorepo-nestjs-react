@@ -5,8 +5,8 @@
       "shadcn": {
         "type": "local",
         "command": [
-          "pnpm",
-          "exec",
+          "bun",
+          "x",
           "shadcn",
           "mcp"
         ],

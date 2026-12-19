@@ -13,5 +13,3 @@ __unconfig*
 todos.json
 /coverage
 
-# Turborepo
-.turbo

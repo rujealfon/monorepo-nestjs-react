@@ -1,0 +1,16 @@
+# `bun test`: the unit tests (src/**/*.test.ts). They run in Bun, which provides
+# fetch, Response and Headers; add happy-dom or jsdom only when a test renders
+# components.
+[test]
+pathIgnorePatterns = ["dist/**"]
+coveragePathIgnorePatterns = [
+  "src/app/routeTree.gen.ts",
+  "src/shared/api/api-schema.gen.ts",
+  "src/shared/api/zod-schemas/zod.gen.ts",
+]
+coverageReporter = ["text", "lcov"]
+coverageDir = "coverage"
+# CI fails when any one file is below these: Bun checks lines and functions only,
+# per file, and only for files a test loads, so an untested file is not counted.
+# See the root AGENTS.md.
+coverageThreshold = { lines = 0.9, functions = 0.9 }

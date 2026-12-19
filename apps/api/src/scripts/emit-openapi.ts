@@ -4,7 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import { NodeAdapter } from '@nestjs/platform-node';
 
 // Writes the OpenAPI document to apps/api/openapi.json, which the React app
-// generates its API types from (`pnpm api-types` from the repo root). Boots the
+// generates its API types from (`bun run api-types` from the repo root). Boots the
 // app without listening; the database pool connects lazily, so no database is
 // needed. The document must not depend on environment values.
 
