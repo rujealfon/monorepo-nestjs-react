@@ -11,7 +11,7 @@
 #    owned by the Sprite user at ~/.local/share/monorepo-nestjs-react/postgres/18. The
 #    image has no Docker, so this replaces the compose container. Role, password and
 #    development database are app/app/app, as in compose, on 127.0.0.1:5432, which is what
-#    apps/api/test/database-url.ts defaults to: the e2e preload drops and recreates app_test
+#    apps/api/test/database-url.ts defaults to: the e2e setup drops and recreates app_test
 #    on the same cluster. Data is lost when the Sprite is destroyed, by design.
 #  - apps/api/.env copied from .env.example when missing (an existing one is kept).
 # With --toolchain it installs only Node and Bun.
@@ -164,7 +164,7 @@ fi
 } >"$postgres_script"
 chmod 700 "$postgres_script"
 
-# The app database, and only that: apps/api/test/e2e-preload.ts drops and creates
+# The app database, and only that: apps/api/test/global-setup.ts drops and creates
 # app_test itself, through the same superuser. The cluster in this script runs only long
 # enough to create it: the `postgres` service the host-side recipe registers keeps it up.
 pg_ctl="${pg_bin}/pg_ctl"

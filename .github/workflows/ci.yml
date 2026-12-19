@@ -41,9 +41,9 @@ jobs:
       - run: bun run lint
       - run: bun run format:check
       - run: bun run check-types
-      # Unit tests with coverage; fails below the app's thresholds in apps/app/bunfig.toml.
+      # Unit tests with coverage; fails below the app's thresholds in apps/app/vitest.config.ts.
       - run: bun run test:coverage
-      # The API's e2e tests with coverage; thresholds in apps/api/bunfig.e2e.toml.
+      # The API's e2e tests with coverage; thresholds in apps/api/vitest.config.e2e.ts.
       - run: bun run test:e2e:coverage
       # Also after a failed test step, to see what lost coverage; not when a
       # newer push cancelled the run.

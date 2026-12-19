@@ -6,7 +6,7 @@ import { migrate } from 'drizzle-orm/node-postgres/migrator';
 export const migrationsFolder = `${import.meta.dirname}/../../drizzle`;
 
 // Applies pending migrations. Shared by the release step (migrate.ts) and the
-// e2e preload (test/e2e-preload.ts), so both run the same files.
+// e2e global setup, so both run the same files.
 export async function runMigrations(url: string): Promise<void> {
   const db = drizzle({ connection: url });
   try {

@@ -58,7 +58,7 @@ Steiger, the FSD linter, enforces the layer, slice and public-API rules. Steiger
 
 ## Testing
 
-`bun test` runs unit tests: `bun run --filter app test`. Tests are `src/**/*.test.ts` next to the code they cover and import their API from `"vitest"`, which `bun test` provides (Vitest is not installed); they run in Bun, configured in `bunfig.toml`. There is no DOM environment yet; add happy-dom or jsdom and Testing Library when the first component test needs them. `bun run --filter app test:coverage` adds coverage, with the thresholds CI enforces set in `bunfig.toml`.
+Vitest runs unit tests, on Bun: `bun run --filter app test`. Tests are `src/**/*.test.ts` next to the code they cover, configured in `vitest.config.ts` with the Node environment. There is no DOM environment yet; add jsdom and Testing Library when the first component test needs them. `bun run --filter app test:coverage` adds coverage, with the thresholds CI enforces set in `vitest.config.ts`.
 
 ## Styling
 

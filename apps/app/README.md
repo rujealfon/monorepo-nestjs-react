@@ -12,7 +12,7 @@ bun run --filter app build
 bun run --filter app lint             # oxlint + Steiger (FSD structure)
 bun run --filter app format            # oxfmt + oxlint --fix
 bun run --filter app check-types
-bun run --filter app test            # bun test unit tests
+bun run --filter app test            # Vitest unit tests
 bun run --filter app generate-routes   # regenerate src/app/routeTree.gen.ts
 ```
 

@@ -3,16 +3,9 @@ import pg from 'pg';
 import { runMigrations } from '../src/database/migrate-database.js';
 import { testDatabaseUrl } from './database-url.js';
 
-// Preloaded once by `bun test` under bunfig.e2e.toml, before any spec loads.
-
-// Takes precedence over DATABASE_URL in .env, which Bun has already loaded.
-// OPENAPI_ENABLED: the OpenAPI suite needs the docs, whatever .env says.
-process.env.DATABASE_URL = testDatabaseUrl;
-process.env.OPENAPI_ENABLED = 'true';
-
 // Recreates the e2e database and applies the SQL migrations in drizzle/, the
 // same files the release step runs in production.
-async function resetDatabase() {
+export async function setup() {
   let url: URL;
   try {
     url = new URL(testDatabaseUrl);
@@ -44,5 +37,3 @@ async function resetDatabase() {
 
   await runMigrations(testDatabaseUrl);
 }
-
-await resetDatabase();
