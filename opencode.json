@@ -4,17 +4,17 @@
     "servers": {
       "shadcn": {
         "type": "local",
-        "command": [
-          "pnpm",
-          "exec",
-          "shadcn",
-          "mcp"
-        ],
+        "command": ["pnpm", "exec", "shadcn", "mcp"],
         "cwd": "apps/app"
       },
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp"
+      },
+      "drizzle": {
+        "type": "local",
+        "command": ["pnpm", "exec", "drizzle-kit", "mcp"],
+        "cwd": "apps/api"
       }
     }
   }
