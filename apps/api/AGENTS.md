@@ -60,11 +60,13 @@ PostgreSQL through `@nestjs/drizzle` and Drizzle ORM (`drizzle-orm/node-postgres
 
 Where the installed `drizzle` and `postgres-best-practices` skills conflict with these rules, these rules win.
 
-- Migrations only: never `drizzle-kit push` (see above). Review the generated `migration.sql` before committing it.
-- Keep migrations small. `runMigrations()` applies all pending migrations in one transaction, so locks taken by an earlier migration are held until the last one finishes.
-- Avoid lock-heavy DDL on live data. Do not run `ALTER COLUMN ... TYPE` on a large table without an online plan, and never emit a bare `SET NOT NULL`: use a hand-written migration (`pnpm migration:create --name=<name>`) that adds `CHECK (... IS NOT NULL) NOT VALID`, then runs `VALIDATE CONSTRAINT`, `SET NOT NULL`, and drops the temporary check.
-- Build production indexes with `CREATE INDEX CONCURRENTLY`. It cannot run inside a transaction, so it cannot be in a migration applied by `runMigrations()`; run it as a separate, documented release step instead.
-- In production, run migrations with a dedicated migrator role that owns the schema; give the application a least-privileged runtime role without DDL or ownership rights.
+- Migrations only, as above.
+- Keep migrations small. `runMigrations()` applies all pending migrations in one transaction, so locks taken by an earlier migration are held until the last one finishes, and nothing commits in between.
+- The rules below are for existing tables that hold data. A table created in the same migration is empty, so plain `CREATE INDEX` and `NOT NULL` there are fine; leave what `migration:generate` writes for it.
+- Do not run `ALTER COLUMN ... TYPE` on a large table without an online plan.
+- Do not add `SET NOT NULL` to a populated column in one step: `ADD CONSTRAINT` takes an ACCESS EXCLUSIVE lock held until commit, so a `VALIDATE` in the same transaction scans the table under it. Split it across two releases with hand-written migrations (`pnpm migration:create --name=<name>`). Release N adds `CHECK (<col> IS NOT NULL) NOT VALID`. A later release runs `VALIDATE CONSTRAINT`, then `SET NOT NULL` (which skips its scan because the check is valid), then drops the check. Both cannot be pending in one deploy, or they share a transaction again.
+- Index a populated table with `CREATE INDEX CONCURRENTLY`, which cannot run inside a transaction and so cannot run through `runMigrations()`. Keep the index in `schema.ts` so `migration:generate` does not emit it again later, and edit its generated migration to `CREATE INDEX IF NOT EXISTS ...`. Before `pnpm migration:run`, the release step runs the same `CREATE INDEX CONCURRENTLY IF NOT EXISTS ...` by hand, so the migration is a no-op in production. Put that statement in the PR description as a release step.
+- In production, run migrations with a dedicated migrator role that owns the schema; give the application a least-privileged runtime role without DDL or ownership rights. `migration:run` reads `DATABASE_URL`, so the release step sets it to the migrator role's URL and the running app gets the runtime role's URL.
 
 ## OpenAPI and API reference (this repo)
 
