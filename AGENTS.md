@@ -32,6 +32,7 @@ A shared package under `packages/` would be consumed by both, so it must resolve
 
 - Each `CLAUDE.md` holds only `@AGENTS.md`. Put guidance in the AGENTS.md next to it, not in CLAUDE.md.
 - Skills are installed into `.agents/skills/` and pinned in `skills-lock.json`. `.claude/skills/` holds symlinks to them. Don't hand-edit installed skills: update them through their installer (e.g. `npx @nestjs/skills add --agent all` for the NestJS ones), or local edits are lost on the next update.
+- Project rules in an `AGENTS.md` override an installed skill where they conflict. Put conflict resolutions in the relevant `AGENTS.md`, not in `.agents/skills/`.
 
 ## Agent skills
 

@@ -56,6 +56,16 @@ PostgreSQL through `@nestjs/drizzle` and Drizzle ORM (`drizzle-orm/node-postgres
 - On an Orca Sprite, `scripts/orca-vm/sprite-services.sh` runs Postgres 18 natively (role, password and development database `app` on 127.0.0.1:5432, matching `compose.yaml`) and installs the workspace's dependencies, so `pnpm dev` and `pnpm test:e2e` work there. The database is empty until `pnpm --filter api migration:run` (there is no root `migration:run` script). The socket is not in `/var/run/postgresql`, so `psql postgres://app:app@127.0.0.1:5432/app`, and `pnpm db:*` still only drives Docker. The data is on the Sprite's disk, so destroying the Sprite loses it, and two worktrees on one Sprite cannot run the e2e suite at the same time, since both drop `app_test`.
 - Drizzle Studio runs in Docker: `pnpm db:studio` from the repo root, then open https://local.drizzle.studio in Chrome (Safari and Brave block its calls to localhost). It reads `drizzle.config.ts` and `src/` through read-only mounts, and its image (`docker/drizzle-studio/`, locked with its own `package-lock.json`) holds only `drizzle-kit`, `drizzle-orm`, `pg` and `zod`. A schema file that imports any other package breaks Studio, so keep `*.schema.ts` to those or add the package there. Studio connects as the Postgres superuser and answers requests from any web origin with no authentication. Binding it to localhost keeps other machines out, but any page open in your browser can still reach it. It has no restart policy: stop it with `pnpm db:down` when you're done, and never point it at a database other than the local one. To use a different port, set `DRIZZLE_STUDIO_PORT` and open `https://local.drizzle.studio?port=<port>`.
 
+### Postgres migration safety (overrides installed skills)
+
+Where the installed `drizzle` and `postgres-best-practices` skills conflict with these rules, these rules win.
+
+- Migrations only: never `drizzle-kit push` (see above). Review the generated `migration.sql` before committing it.
+- Keep migrations small. `runMigrations()` applies all pending migrations in one transaction, so locks taken by an earlier migration are held until the last one finishes.
+- Avoid lock-heavy DDL on live data. Do not run `ALTER COLUMN ... TYPE` on a large table without an online plan, and never emit a bare `SET NOT NULL`: use a hand-written migration (`pnpm migration:create --name=<name>`) that adds `CHECK (... IS NOT NULL) NOT VALID`, then runs `VALIDATE CONSTRAINT`, `SET NOT NULL`, and drops the temporary check.
+- Build production indexes with `CREATE INDEX CONCURRENTLY`. It cannot run inside a transaction, so it cannot be in a migration applied by `runMigrations()`; run it as a separate, documented release step instead.
+- In production, run migrations with a dedicated migrator role that owns the schema; give the application a least-privileged runtime role without DDL or ownership rights.
+
 ## OpenAPI and API reference (this repo)
 
 `@nestjs/swagger` builds the OpenAPI document from the routes and their zod schemas, and `src/openapi.ts` (`setupOpenApi()`, called from `main.ts`) serves it at `/openapi.json` with Swagger UI at `/reference`, e.g. http://localhost:3000/reference in dev.

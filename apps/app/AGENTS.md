@@ -6,7 +6,7 @@ A client-only single-page app: Vite + React 19 + TanStack Router (file-based rou
 
 It is **not TanStack Start**, even though the scaffold's README and home page say so. There is no SSR and there are no server functions or server routes, so don't use Start APIs (`createServerFn`, `@tanstack/react-start`). Server logic belongs in `apps/api`.
 
-The `vercel-react-best-practices` skill also covers Next.js. Skip its server-side rules (RSC, server actions, API routes, `next/*`) here; its client-side React rules apply.
+The `vercel-react-best-practices` skill also covers Next.js. Skip its server-side rules (RSC, server actions, API routes, `next/*`) here; its client-side React rules apply, except `client-swr-dedup` (this app uses TanStack Query) and `bundle-barrel-imports` (follow FSD public APIs and import through `#/...`).
 
 ## Structure
 
@@ -72,7 +72,7 @@ The shadcn theme lives in `src/app/styles.css`: colour tokens as CSS variables i
 
 `src/shared/ui/` holds [shadcn/ui](https://ui.shadcn.com) components, built on Base UI (`@base-ui/react`, not Radix), style `base-nova`, configured in `components.json`. They are our code once added: edit them freely.
 
-- Add one with the pinned CLI, from `apps/app`: `pnpm exec shadcn add <name>`, then export it from `src/shared/ui/index.ts` (oxlint rejects `#/shared/ui/<file>` imports outside `src/shared/`) and run `pnpm format` (the CLI writes semicolons and double quotes). Check what it changed in `package.json`, and don't let it overwrite a component you have edited without reviewing the diff.
+- Run every shadcn CLI command with the pinned CLI from `apps/app`: `pnpm exec shadcn ...` (not `npx shadcn@latest` or `pnpm dlx`). Add one with `pnpm exec shadcn add <name>`, then export it from `src/shared/ui/index.ts` (oxlint rejects `#/shared/ui/<file>` imports outside `src/shared/`) and run `pnpm format` (the CLI writes semicolons and double quotes). Check what it changed in `package.json`, and don't let it overwrite a component you have edited without reviewing the diff.
 - Don't run `shadcn init`: the project is already set up by hand (`components.json`, `src/app/styles.css`, `src/shared/lib/index.ts`) and init would overwrite them (it also kept prompting here despite non-interactive flags).
 - Components the CLI adds import each other and their hooks by file (`#/shared/ui/button.tsx`, `#/shared/lib/use-mobile.ts`). Leave those imports as written: the `no-restricted-imports` override under `src/shared/**` keeps the `zod` restriction on and drops only the `#/shared/*/**` public-API pattern, because segments inside Shared may import each other's files. The full rule still applies everywhere else.
 - Only primitives belong in `shared/ui/`. A block (a multi-component item such as `login-form`) holds page logic: move it into the `ui/` segment of the page that uses it, `src/pages/<name>/ui/`. Hooks the CLI adds land in `src/shared/lib/` (the `hooks` alias); export them from its `index.ts`.
