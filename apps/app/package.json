@@ -60,7 +60,7 @@
     "steiger": "0.10.0",
     "tw-animate-css": "^1.5.0",
     "typescript": "catalog:",
-    "vite": "^8.0.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }

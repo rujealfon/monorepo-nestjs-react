@@ -63,7 +63,7 @@
     "supertest": "^7.0.0",
     "typescript": "catalog:",
     "unplugin-swc": "^2.0.0",
-    "vite": "^8.0.0",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
