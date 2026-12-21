@@ -58,8 +58,8 @@
       "sourceType": "github"
     },
     "postgres-best-practices": {
-      "commit": "ee947cd12621396d9d77f3d85746ab3196113164",
-      "computedHash": "e65bc46dca876208b2f1d4366e739101a06acd9f0272a742a7f0046c182accfc",
+      "commit": "63c9c429b5363ab9328bf881b37012fa6ca833b1",
+      "computedHash": "e2c8365ab52b11d281681d53b085f35fc51267e98b9a2853e13e2262f67fc6b9",
       "skillPath": "skills/postgres-best-practices/SKILL.md",
       "source": "neondatabase/postgres-skills",
       "sourceType": "github"
