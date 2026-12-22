@@ -4,8 +4,8 @@ import type { SubmitEvent } from 'react'
 import type { Task } from '#/shared/api'
 import { Button, Checkbox, Input, Label } from '#/shared/ui'
 
-import { mutationErrorMessage } from '../api/task-mutations'
-import { useDeleteTask, useUpdateTask } from '../api/use-task-mutations'
+import { useTaskActions } from '../api/task-actions'
+import type { SetLostChange } from '../api/task-actions'
 
 // Module-level, so its identity is stable and it runs once when the rename
 // input mounts, not on every render.
@@ -13,24 +13,33 @@ function focusOnMount(input: HTMLInputElement | null) {
   input?.focus()
 }
 
-export function TaskItem({ task }: { task: Task }) {
+export function TaskItem({
+  task,
+  setLostChange,
+}: {
+  task: Task
+  setLostChange: SetLostChange
+}) {
   const [draft, setDraft] = useState<string | null>(null)
-  const updateTask = useUpdateTask()
-  const deleteTask = useDeleteTask()
-  const busy = updateTask.isPending || deleteTask.isPending
-  const error = updateTask.error ?? deleteTask.error
+  const { update, remove, running, failure, clearFailure } = useTaskActions(
+    task,
+    setLostChange,
+  )
+  const busy = running !== null
+
+  function stopEditing() {
+    setDraft(null)
+    clearFailure()
+  }
 
   function handleRename(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const name = draft?.trim() ?? ''
     if (name === '' || name === task.name) {
-      setDraft(null)
+      stopEditing()
       return
     }
-    updateTask.mutate(
-      { id: task.id, changes: { name } },
-      { onSuccess: () => setDraft(null) },
-    )
+    update({ name }, () => setDraft(null))
   }
 
   return (
@@ -39,9 +48,7 @@ export function TaskItem({ task }: { task: Task }) {
         <Checkbox
           checked={task.done}
           disabled={busy}
-          onCheckedChange={(checked) =>
-            updateTask.mutate({ id: task.id, changes: { done: checked } })
-          }
+          onCheckedChange={(checked) => update({ done: checked })}
           aria-label={`Mark "${task.name}" as ${task.done ? 'not done' : 'done'}`}
         />
         {draft === null ? (
@@ -58,12 +65,8 @@ export function TaskItem({ task }: { task: Task }) {
             >
               Edit
             </Button>
-            <Button
-              variant="destructive"
-              disabled={busy}
-              onClick={() => deleteTask.mutate(task.id)}
-            >
-              {deleteTask.isPending ? 'Deleting…' : 'Delete'}
+            <Button variant="destructive" disabled={busy} onClick={remove}>
+              {running === 'delete' ? 'Deleting…' : 'Delete'}
             </Button>
           </>
         ) : (
@@ -76,28 +79,24 @@ export function TaskItem({ task }: { task: Task }) {
               value={draft}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
-                if (event.key === 'Escape') setDraft(null)
+                if (event.key === 'Escape') stopEditing()
               }}
               maxLength={500}
               ref={focusOnMount}
               className="flex-1"
             />
             <Button type="submit" disabled={busy}>
-              {updateTask.isPending ? 'Saving…' : 'Save'}
+              {running === 'update' ? 'Saving…' : 'Save'}
             </Button>
-            <Button
-              variant="outline"
-              disabled={busy}
-              onClick={() => setDraft(null)}
-            >
+            <Button variant="outline" disabled={busy} onClick={stopEditing}>
               Cancel
             </Button>
           </form>
         )}
       </div>
-      {error ? (
+      {failure ? (
         <p role="alert" className="mt-2 text-sm text-destructive">
-          {mutationErrorMessage(error)}
+          {failure}
         </p>
       ) : null}
     </li>

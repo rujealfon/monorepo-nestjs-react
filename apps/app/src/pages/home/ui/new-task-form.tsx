@@ -3,12 +3,16 @@ import type { SubmitEvent } from 'react'
 
 import { Button, Input, Label } from '#/shared/ui'
 
-import { mutationErrorMessage } from '../api/task-mutations'
-import { useCreateTask } from '../api/use-task-mutations'
+import { useCreateTask } from '../api/create-task'
+import type { SetLostChange } from '../api/task-actions'
 
-export function NewTaskForm() {
+export function NewTaskForm({
+  setLostChange,
+}: {
+  setLostChange: SetLostChange
+}) {
   const [name, setName] = useState('')
-  const createTask = useCreateTask()
+  const { create, isPending, failure } = useCreateTask(setLostChange)
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -16,7 +20,7 @@ export function NewTaskForm() {
     if (trimmed === '') {
       return
     }
-    createTask.mutate(trimmed, { onSuccess: () => setName('') })
+    create(trimmed, { onSuccess: () => setName('') })
   }
 
   return (
@@ -33,13 +37,13 @@ export function NewTaskForm() {
           maxLength={500}
           className="flex-1"
         />
-        <Button type="submit" disabled={createTask.isPending}>
-          {createTask.isPending ? 'Adding…' : 'Add task'}
+        <Button type="submit" disabled={isPending}>
+          {isPending ? 'Adding…' : 'Add task'}
         </Button>
       </div>
-      {createTask.isError ? (
+      {failure ? (
         <p role="alert" className="mt-2 text-sm text-destructive">
-          {mutationErrorMessage(createTask.error)}
+          {failure}
         </p>
       ) : null}
     </form>
