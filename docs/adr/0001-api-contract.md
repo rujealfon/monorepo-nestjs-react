@@ -127,7 +127,7 @@ pointers, and `type` as a plain string).
   with `gzip -c` (the build's own per-chunk estimate is about 138.0 kB).
 - `ApiError.body` is `ApiErrorBody | undefined` and is populated only when
   the failed response body parses as `ProblemDetails`; the decoded body stays
-  available as `raw`. `mutationErrorMessage` joins `errors` details when
+  available as `raw`. `failureMessage` joins `errors` details when
   `type` is the validation URI, otherwise uses the top-level `detail` and
   falls back to a generic message.
 - Changing a `type` URI is a breaking contract change (for example, moving the
