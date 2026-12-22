@@ -5,6 +5,7 @@ import { useEffect } from 'react'
 
 import { Button } from '#/shared/ui'
 
+import { failureMessage } from '../api/failure-message'
 import { TaskList } from './task-list'
 
 export function HomePage() {
@@ -26,10 +27,8 @@ export function HomeError({ error }: ErrorComponentProps) {
 
   return (
     <main className="p-8">
-      <h1 className="text-2xl font-bold">Something went wrong</h1>
-      <p className="mt-2 text-destructive">
-        {error instanceof Error ? error.message : String(error)}
-      </p>
+      <h1 className="text-2xl font-bold">Couldn’t load your tasks</h1>
+      <p className="mt-2 text-destructive">{failureMessage(error)}</p>
       <Button
         className="mt-4"
         onClick={() => {
