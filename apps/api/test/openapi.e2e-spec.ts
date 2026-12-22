@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { isDeepStrictEqual } from 'node:util';
 
 import type { INestApplication } from '@nestjs/common';
 import { NodeAdapter } from '@nestjs/platform-node';
@@ -139,6 +140,41 @@ describe('OpenAPI (e2e)', () => {
       }
     }
     expect(inline).toEqual([]);
+  });
+
+  // Error responses are declared by hand on each route, so a forgotten one
+  // would otherwise reach openapi.json unnoticed.
+  it('documents the error responses every route can give', async () => {
+    const { body: doc } = await request(app.getHttpServer())
+      .get('/openapi.json')
+      .expect(200);
+    const problemContent = {
+      'application/problem+json': {
+        schema: { $ref: '#/components/schemas/ProblemDetails' },
+      },
+    };
+    const checked: string[] = [];
+    const missing: string[] = [];
+    for (const [path, ops] of Object.entries<any>(doc.paths)) {
+      for (const [method, op] of Object.entries<any>(ops)) {
+        const expected: string[] = [];
+        // Params and bodies are validated, and a failure answers 400.
+        if (op.parameters?.length || op.requestBody) expected.push('400');
+        // The resource a path parameter names may not exist.
+        if (path.includes('{')) expected.push('404');
+        for (const status of expected) {
+          const route = `${method.toUpperCase()} ${path} ${status}`;
+          checked.push(route);
+          const content = op.responses?.[status]?.content;
+          if (!isDeepStrictEqual(content, problemContent)) missing.push(route);
+        }
+      }
+    }
+    expect(missing).toEqual([]);
+    // Guards against the loop matching nothing.
+    expect(checked).toEqual(
+      expect.arrayContaining(['POST /tasks 400', 'PATCH /tasks/{id} 404']),
+    );
   });
 
   // The React app generates its types from the committed file.
