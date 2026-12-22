@@ -4,7 +4,7 @@
 
 A client-only single-page app: Vite + React 19 + TanStack Router (file-based routes) + Tailwind CSS v4. These versions are likely newer than what you know; check the installed package's docs before relying on memory.
 
-It is **not TanStack Start**, even though the scaffold's README and home page say so. There is no SSR and there are no server functions or server routes, so don't use Start APIs (`createServerFn`, `@tanstack/react-start`). Server logic belongs in `apps/api`.
+It is **not TanStack Start**. There is no SSR and there are no server functions or server routes, so don't use Start APIs (`createServerFn`, `@tanstack/react-start`). Server logic belongs in `apps/api`.
 
 The `vercel-react-best-practices` skill also covers Next.js. Skip its server-side rules (RSC, server actions, API routes, `next/*`) here; its client-side React rules apply, except `client-swr-dedup` (this app uses TanStack Query) and `bundle-barrel-imports` (follow FSD public APIs and import through `#/...`).
 
