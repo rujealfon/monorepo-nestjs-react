@@ -2,6 +2,9 @@ name: ci
 
 on:
   pull_request:
+    # The defaults plus `ready_for_review`, so a draft (skipped below) gets its
+    # first run when it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -15,6 +18,10 @@ concurrency:
 jobs:
   # The job name is the status check that branch rules on main require.
   ci:
+    # Skips draft PRs; pushes to main have no pull_request, so they still run.
+    # GitHub counts a skipped required check as passing, so after marking a PR
+    # ready, wait for the new run before merging.
+    if: github.event.pull_request.draft != true
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Matches compose.yaml; the API's e2e tests reset app_test on it.
