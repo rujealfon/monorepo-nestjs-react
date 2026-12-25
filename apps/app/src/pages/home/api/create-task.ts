@@ -5,7 +5,7 @@ import type { CreateTask, Task } from '#/shared/api'
 
 import { failureMessage } from './failure-message'
 import { tasksQueryOptions } from './get-tasks'
-import type { SetLostChange } from './task-actions'
+import type { SetLostChanges } from './task-actions'
 
 function createTask(name: CreateTask['name']): Promise<Task> {
   const body: CreateTask = { name }
@@ -18,10 +18,10 @@ function createTask(name: CreateTask['name']): Promise<Task> {
 }
 
 /** Exported for tests; the UI uses `useCreateTask`. */
-export function createTaskOptions(setLostChange: SetLostChange) {
+export function createTaskOptions(setLostChanges: SetLostChanges) {
   return mutationOptions({
     mutationFn: createTask,
-    onMutate: () => setLostChange(null),
+    onMutate: () => setLostChanges([]),
     onSuccess: (_task, _name, _result, { client }) =>
       client.invalidateQueries({ queryKey: tasksQueryOptions.queryKey }),
     // Not awaited, so the failure shows without waiting for the refetch.
@@ -31,9 +31,9 @@ export function createTaskOptions(setLostChange: SetLostChange) {
   })
 }
 
-export function useCreateTask(setLostChange: SetLostChange) {
+export function useCreateTask(setLostChanges: SetLostChanges) {
   const { mutate, isPending, error } = useMutation(
-    createTaskOptions(setLostChange),
+    createTaskOptions(setLostChanges),
   )
   return {
     create: mutate,

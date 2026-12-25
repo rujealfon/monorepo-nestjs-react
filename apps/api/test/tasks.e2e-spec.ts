@@ -123,6 +123,27 @@ describe('Tasks (e2e)', () => {
       );
   });
 
+  it('rejects a name with a NUL character, which Postgres cannot store', async () => {
+    const nameError = validationProblem([
+      { detail: expect.any(String), pointer: '#/name' },
+    ]);
+    await request(app.getHttpServer())
+      .post('/tasks')
+      .send({ name: 'a\u0000b' })
+      .expect(400)
+      .expect(nameError);
+
+    const { body } = await request(app.getHttpServer())
+      .post('/tasks')
+      .send({ name: 'Rename me' })
+      .expect(201);
+    await request(app.getHttpServer())
+      .patch(`/tasks/${body.id}`)
+      .send({ name: 'a\u0000b' })
+      .expect(400)
+      .expect(nameError);
+  });
+
   it('rejects an invalid id with 400', async () => {
     for (const id of ['abc', '0', '9007199254740992', '0x10', '1e1']) {
       await request(app.getHttpServer())

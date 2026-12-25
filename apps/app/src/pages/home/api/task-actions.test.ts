@@ -9,6 +9,7 @@ import { createTaskOptions } from './create-task'
 import { failureMessage } from './failure-message'
 import { tasksQueryOptions } from './get-tasks'
 import { taskActionOptions } from './task-actions'
+import type { SetLostChanges } from './task-actions'
 
 const task = {
   id: 1,
@@ -25,7 +26,12 @@ const problem = (status: number, detail?: string) =>
   )
 
 const fetchMock = vi.fn<typeof fetch>()
-const setLostChange = vi.fn<(taskName: string | null) => void>()
+
+/** Stands in for the page's `useState`. */
+let lostChanges: (typeof task)[]
+const setLostChanges: SetLostChanges = (next) => {
+  lostChanges = typeof next === 'function' ? next(lostChanges) : next
+}
 
 /** What each request answers; `list` can be held open to test ordering. */
 let respond: { list: () => Promise<Response>; write: () => Response }
@@ -38,10 +44,10 @@ const writes = () =>
     .filter(([, init]) => init?.method !== undefined)
     .map(([path, init]) => [init?.method, path, init?.body])
 
-function observeTask() {
+function observeTask(observed = task) {
   return new MutationObserver(
     queryClient,
-    taskActionOptions(task, setLostChange),
+    taskActionOptions(observed, setLostChanges),
   )
 }
 
@@ -59,6 +65,7 @@ function holdList(tasks: unknown[]) {
 }
 
 beforeEach(async () => {
+  lostChanges = []
   respond = {
     list: () => Promise.resolve(Response.json([task])),
     write: () => Response.json(task),
@@ -123,9 +130,31 @@ describe('task actions', () => {
 
     await actions.mutate({ type: 'update', changes: { done: true } })
 
-    expect(setLostChange).toHaveBeenLastCalledWith('Write docs')
+    expect(lostChanges).toEqual([task])
     expect(actions.getCurrentResult().error).toBeNull()
     expect(cachedTasks()).toEqual([])
+  })
+
+  it('reports every lost change when overlapping updates find their tasks gone', async () => {
+    const other = { ...task, id: 2, name: 'Ship it' }
+    respond.write = () => problem(404, 'Task not found')
+    respond.list = () => Promise.resolve(Response.json([]))
+    const update = { type: 'update', changes: { done: true } } as const
+
+    await Promise.all([
+      observeTask().mutate(update),
+      observeTask(other).mutate(update),
+    ])
+
+    expect(lostChanges).toEqual([task, other])
+  })
+
+  it('clears the lost changes when the next action starts', async () => {
+    lostChanges = [{ ...task, id: 2, name: 'Ship it' }]
+
+    await observeTask().mutate({ type: 'update', changes: { done: true } })
+
+    expect(lostChanges).toEqual([])
   })
 
   it('treats deleting a task that is already gone as done', async () => {
@@ -135,7 +164,7 @@ describe('task actions', () => {
 
     await actions.mutate({ type: 'delete' })
 
-    expect(setLostChange.mock.calls).toEqual([[null]])
+    expect(lostChanges).toEqual([])
     expect(actions.getCurrentResult().error).toBeNull()
     expect(cachedTasks()).toEqual([])
   })
@@ -177,14 +206,15 @@ describe('creating a task', () => {
     const created = { ...task, id: 2, name: 'New' }
     respond.write = () => Response.json(created, { status: 201 })
     respond.list = () => Promise.resolve(Response.json([task, created]))
+    lostChanges = [{ ...task, id: 3, name: 'Gone' }]
 
     await new MutationObserver(
       queryClient,
-      createTaskOptions(setLostChange),
+      createTaskOptions(setLostChanges),
     ).mutate('New')
 
     expect(cachedTasks()).toEqual([task, created])
-    expect(setLostChange.mock.calls).toEqual([[null]])
+    expect(lostChanges).toEqual([])
     expect(writes()).toEqual([
       ['POST', '/api/tasks', JSON.stringify({ name: 'New' })],
     ])
@@ -195,7 +225,7 @@ describe('creating a task', () => {
     respond.write = () => problem(400, 'Not allowed')
     const create = new MutationObserver(
       queryClient,
-      createTaskOptions(setLostChange),
+      createTaskOptions(setLostChanges),
     )
 
     await expect(create.mutate('New')).rejects.toThrow('400')
