@@ -84,7 +84,7 @@ export interface components {
             updatedAt: string;
         };
         CreateTask: {
-            /** @description Trimmed before the length check, so it cannot be blank. */
+            /** @description Trimmed before the length check, so it cannot be blank. Must not contain a NUL character (U+0000). */
             name: string;
             done?: boolean;
         };
@@ -107,7 +107,7 @@ export interface components {
             }[];
         };
         UpdateTask: {
-            /** @description Trimmed before the length check, so it cannot be blank. */
+            /** @description Trimmed before the length check, so it cannot be blank. Must not contain a NUL character (U+0000). */
             name?: string;
             done?: boolean;
         };

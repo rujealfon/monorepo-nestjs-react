@@ -5,7 +5,7 @@ import type { Task } from '#/shared/api'
 import { Button, Checkbox, Input, Label } from '#/shared/ui'
 
 import { useTaskActions } from '../api/task-actions'
-import type { SetLostChange } from '../api/task-actions'
+import type { SetLostChanges } from '../api/task-actions'
 
 // Module-level, so its identity is stable and it runs once when the rename
 // input mounts, not on every render.
@@ -15,15 +15,15 @@ function focusOnMount(input: HTMLInputElement | null) {
 
 export function TaskItem({
   task,
-  setLostChange,
+  setLostChanges,
 }: {
   task: Task
-  setLostChange: SetLostChange
+  setLostChanges: SetLostChanges
 }) {
   const [draft, setDraft] = useState<string | null>(null)
   const { update, remove, running, failure, clearFailure } = useTaskActions(
     task,
-    setLostChange,
+    setLostChanges,
   )
   const busy = running !== null
 

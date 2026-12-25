@@ -1,4 +1,5 @@
 import { mutationOptions, useMutation } from '@tanstack/react-query'
+import type { Dispatch, SetStateAction } from 'react'
 
 import { ApiError, apiFetch, zTask } from '#/shared/api'
 import type { Task, UpdateTask } from '#/shared/api'
@@ -11,11 +12,12 @@ export type TaskAction =
   | { type: 'delete' }
 
 /**
- * Receives the name of a task whose update was lost because the task is gone,
- * and `null` when the next action starts. Keep it above the task's row, which
+ * Sets the tasks whose update was lost because the task is gone. Actions on
+ * different tasks can overlap, so each lost update adds its task, and the next
+ * action to start clears them all. Keep the state above the tasks' rows, which
  * the refetch removes.
  */
-export type SetLostChange = (taskName: string | null) => void
+export type SetLostChanges = Dispatch<SetStateAction<Task[]>>
 
 async function runTaskAction(
   id: Task['id'],
@@ -48,14 +50,14 @@ async function runTaskAction(
  * One mutation for every action on a task, so it holds only the latest
  * action's failure. Exported for tests; the UI uses `useTaskActions`.
  */
-export function taskActionOptions(task: Task, setLostChange: SetLostChange) {
+export function taskActionOptions(task: Task, setLostChanges: SetLostChanges) {
   return mutationOptions({
     mutationFn: (action: TaskAction) => runTaskAction(task.id, action),
-    onMutate: () => setLostChange(null),
+    onMutate: () => setLostChanges([]),
     // Awaited, so the action stays pending until the list shows its result.
     onSuccess: (outcome, action, _result, { client }) => {
       if (outcome === 'gone' && action.type === 'update') {
-        setLostChange(task.name)
+        setLostChanges((lost) => [...lost, task])
       }
       return client.invalidateQueries({ queryKey: tasksQueryOptions.queryKey })
     },
@@ -66,9 +68,9 @@ export function taskActionOptions(task: Task, setLostChange: SetLostChange) {
   })
 }
 
-export function useTaskActions(task: Task, setLostChange: SetLostChange) {
+export function useTaskActions(task: Task, setLostChanges: SetLostChanges) {
   const { mutate, reset, variables, isPending, isError, error } = useMutation(
-    taskActionOptions(task, setLostChange),
+    taskActionOptions(task, setLostChanges),
   )
   return {
     update: (changes: UpdateTask, onDone?: () => void) =>

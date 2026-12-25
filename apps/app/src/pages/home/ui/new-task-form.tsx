@@ -4,15 +4,15 @@ import type { SubmitEvent } from 'react'
 import { Button, Input, Label } from '#/shared/ui'
 
 import { useCreateTask } from '../api/create-task'
-import type { SetLostChange } from '../api/task-actions'
+import type { SetLostChanges } from '../api/task-actions'
 
 export function NewTaskForm({
-  setLostChange,
+  setLostChanges,
 }: {
-  setLostChange: SetLostChange
+  setLostChanges: SetLostChanges
 }) {
   const [name, setName] = useState('')
-  const { create, isPending, failure } = useCreateTask(setLostChange)
+  const { create, isPending, failure } = useCreateTask(setLostChanges)
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()

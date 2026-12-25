@@ -49,9 +49,18 @@ export type Task = typeof tasks.$inferSelect;
 
 const refinements = {
   name: (schema: z.ZodString) =>
-    schema.trim().min(1).max(500).meta({
-      description: 'Trimmed before the length check, so it cannot be blank.',
-    }),
+    schema
+      .trim()
+      .min(1)
+      .max(500)
+      // Postgres `text` cannot store it: the query would fail with a 500.
+      .refine((name) => !name.includes('\u0000'), {
+        message: 'Must not contain a NUL character',
+      })
+      .meta({
+        description:
+          'Trimmed before the length check, so it cannot be blank. Must not contain a NUL character (U+0000).',
+      }),
 };
 
 // Columns the database sets, so a client must not send them. `id` is
