@@ -347,7 +347,7 @@ importers:
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router-devtools':
         specifier: 1.167.5
-        version: 1.167.5(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.172.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: 1.167.5(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -383,8 +383,8 @@ importers:
         specifier: 0.8.8
         version: 0.8.8(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@tanstack/router-cli':
-        specifier: ^1.132.0
-        version: 1.168.2(supports-color@10.2.2)
+        specifier: ^1.168.4
+        version: 1.168.4(supports-color@10.2.2)
       '@tanstack/router-plugin':
         specifier: 1.170.1
         version: 1.170.1(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(rolldown@1.5.1)(supports-color@10.2.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -2775,6 +2775,10 @@ packages:
     resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
     engines: {node: '>=20.19'}
 
+  '@tanstack/history@1.162.6':
+    resolution: {integrity: sha512-2OhfbIrTd4op25wMunjAIqdBpTzcI5aBMy95x+5XdRJdtqKcP2/M/A0ODKmcfCz7GriNsOX24UYt2zK3qJY+0A==}
+    engines: {node: '>=20.19'}
+
   '@tanstack/match-sorter-utils@9.2.6':
     resolution: {integrity: sha512-DIpUSOhPfQ7u/qfUi/Wgm0wBO56MyBYXGvnlI0NcauDRPqdBUlAZZjW2Dxm92m+k1UWVhKw8YJ4f47+75Aujyw==}
     engines: {node: '>=20'}
@@ -2845,13 +2849,17 @@ packages:
       '@types/react':
         optional: true
 
-  '@tanstack/router-cli@1.168.2':
-    resolution: {integrity: sha512-IvZsRtMKLRYYstj/Ok6qnCSJWl2JQsoHfN69MEKyEflTxcW6hR9PU62Yuz3+YdJRVnI9iPGQKdm3nCyqjsYdLQ==}
+  '@tanstack/router-cli@1.168.4':
+    resolution: {integrity: sha512-ImwFzZmz4dEhjrt3GJiLgW2oQdojoBr1Vd6qmlJegz34fkjz8ZSmGJL/zBj8JlPlvojg07sGesPmvQvtzZhBpQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
 
   '@tanstack/router-core@1.172.0':
     resolution: {integrity: sha512-FtYbpkQYB3EK2TMe2gu/4vz5FM1YCSWmLj8f41+sx6I3RGk/KelZ2ZfmXrTtqkRvz5GG+/gQerAMe2CdzAD0Cg==}
+    engines: {node: '>=20.19'}
+
+  '@tanstack/router-core@1.173.1':
+    resolution: {integrity: sha512-uJQOdhqgIXGNFr2Z3f6GrW4vOPIqjiPKokn8oHXN3rERsedCHUxUDUkKYC26T73yC6+ZN3MAgUgZBGvMIF0jng==}
     engines: {node: '>=20.19'}
 
   '@tanstack/router-devtools-core@1.168.5':
@@ -2866,6 +2874,10 @@ packages:
 
   '@tanstack/router-generator@1.169.1':
     resolution: {integrity: sha512-g7yGT4Ml7CkjQ08+Ve430xgTzwYJne1dZI/B7L1lXyrniGNeYP8XANebX1SYBh68P4uYEJH/FNPULPxwkURxQQ==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+
+  '@tanstack/router-generator@1.169.3':
+    resolution: {integrity: sha512-JQ192edrKiiB6RFv0Cxqez2HZAGDxngNr1bF9NUF+uOmBZLvItK95TraYCIW51hOLw19h/PJjA4m9hRB2YXOpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
   '@tanstack/router-plugin@1.170.1':
@@ -2893,6 +2905,10 @@ packages:
     resolution: {integrity: sha512-OMeFv8aRwk9Xtf3JhRmQrjtMxCj7qqfnsueASuL8xUgItoblIL9eCIyt4Zv0hk3LBp/s7NqviZgQhiAfDhJb/A==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
+  '@tanstack/router-utils@1.163.1':
+    resolution: {integrity: sha512-R5ONt9M0wl82+pZSJq9yG7eHT3lH9D/DpVCYD8Xbu6ca2TgGKGWjmKGB1TgEYXK5eYxVEdPwW0xvagx1hxZ61A==}
+    engines: {node: ^20.19.0 || >=22.12.0}
+
   '@tanstack/solid-virtual@3.13.61':
     resolution: {integrity: sha512-4RgR7LmtRfqeyNRIcOnzgYEpHk8tVIld6ZdXDLosejWvi5pEVgz+8puVuuxS6AJpUpxqVQCY6fv9tNP4tPx7AA==}
     peerDependencies:
@@ -2906,6 +2922,10 @@ packages:
 
   '@tanstack/virtual-file-routes@1.162.0':
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
+    engines: {node: '>=20.19'}
+
+  '@tanstack/virtual-file-routes@1.162.1':
+    resolution: {integrity: sha512-Hg01RhU1g50m5mYV73M5lBOjrbo2qh5Pofg5BZv40q3ibIPjWeKDXO3rFqFkPLJ455PTS547K6w9q6ci967R9g==}
     engines: {node: '>=20.19'}
 
   '@tokenizer/inflate@0.4.1':
@@ -8815,6 +8835,8 @@ snapshots:
 
   '@tanstack/history@1.162.5': {}
 
+  '@tanstack/history@1.162.6': {}
+
   '@tanstack/match-sorter-utils@9.2.6':
     dependencies:
       remove-accents: 0.5.0
@@ -8863,14 +8885,14 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/react-router-devtools@1.167.5(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.172.0)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tanstack/react-router-devtools@1.167.5(@tanstack/react-router@1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(@tanstack/router-core@1.173.1)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tanstack/react-router': 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tanstack/router-devtools-core': 1.168.5(@tanstack/router-core@1.172.0)(csstype@3.2.4)
+      '@tanstack/router-devtools-core': 1.168.5(@tanstack/router-core@1.173.1)(csstype@3.2.4)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
     optionalDependencies:
-      '@tanstack/router-core': 1.172.0
+      '@tanstack/router-core': 1.173.1
     transitivePeerDependencies:
       - csstype
 
@@ -8894,9 +8916,9 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.3.4
 
-  '@tanstack/router-cli@1.168.2(supports-color@10.2.2)':
+  '@tanstack/router-cli@1.168.4(supports-color@10.2.2)':
     dependencies:
-      '@tanstack/router-generator': 1.169.1(supports-color@10.2.2)
+      '@tanstack/router-generator': 1.169.3(supports-color@10.2.2)
       cac: 7.1.1
       chokidar: 5.0.0
     transitivePeerDependencies:
@@ -8909,9 +8931,17 @@ snapshots:
       seroval: 1.9.1
       seroval-plugins: 1.9.0(seroval@1.9.1)
 
-  '@tanstack/router-devtools-core@1.168.5(@tanstack/router-core@1.172.0)(csstype@3.2.4)':
+  '@tanstack/router-core@1.173.1':
     dependencies:
-      '@tanstack/router-core': 1.172.0
+      '@tanstack/history': 1.162.6
+      cookie-es: 3.1.1
+      isbot: 5.2.5
+      seroval: 1.9.1
+      seroval-plugins: 1.9.0(seroval@1.9.1)
+
+  '@tanstack/router-devtools-core@1.168.5(@tanstack/router-core@1.173.1)(csstype@3.2.4)':
+    dependencies:
+      '@tanstack/router-core': 1.173.1
     optionalDependencies:
       csstype: 3.2.4
 
@@ -8921,6 +8951,19 @@ snapshots:
       '@tanstack/router-core': 1.172.0
       '@tanstack/router-utils': 1.163.0(supports-color@10.2.2)
       '@tanstack/virtual-file-routes': 1.162.0
+      jiti: 2.7.0
+      magic-string: 0.30.21
+      prettier: 3.10.2
+      zod: 4.6.7
+    transitivePeerDependencies:
+      - supports-color
+
+  '@tanstack/router-generator@1.169.3(supports-color@10.2.2)':
+    dependencies:
+      '@babel/types': 7.29.18
+      '@tanstack/router-core': 1.173.1
+      '@tanstack/router-utils': 1.163.1(supports-color@10.2.2)
+      '@tanstack/virtual-file-routes': 1.162.1
       jiti: 2.7.0
       magic-string: 0.30.21
       prettier: 3.10.2
@@ -8965,6 +9008,19 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@tanstack/router-utils@1.163.1(supports-color@10.2.2)':
+    dependencies:
+      '@babel/generator': 7.29.17
+      '@babel/parser': 7.29.18
+      '@babel/types': 7.29.18
+      ansis: 4.5.0
+      babel-dead-code-elimination: 1.0.12(supports-color@10.2.2)
+      diff: 9.0.0
+      pathe: 2.0.3
+      tinyglobby: 0.2.17
+    transitivePeerDependencies:
+      - supports-color
+
   '@tanstack/solid-virtual@3.13.61(solid-js@1.9.20)':
     dependencies:
       '@tanstack/virtual-core': 3.20.0
@@ -8975,6 +9031,8 @@ snapshots:
   '@tanstack/virtual-core@3.20.0': {}
 
   '@tanstack/virtual-file-routes@1.162.0': {}
+
+  '@tanstack/virtual-file-routes@1.162.1': {}
 
   '@tokenizer/inflate@0.4.1(supports-color@10.2.2)':
     dependencies:
