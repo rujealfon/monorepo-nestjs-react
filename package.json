@@ -38,7 +38,7 @@
     "lint-staged": "^17.7.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.97.0",
-    "oxlint-tsgolint": "^7.0.2009",
+    "oxlint-tsgolint": "^7.1.2000",
     "semantic-release": "^25.0.9",
     "turbo": "^2.11.14"
   }
