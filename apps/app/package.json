@@ -40,7 +40,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
-    "@feature-sliced/steiger-plugin": "0.8.2",
+    "@feature-sliced/steiger-plugin": "0.9.0",
     "@hey-api/openapi-ts": "0.99.0",
     "@shadcn/lint": "0.2.5",
     "@tanstack/devtools-vite": "0.8.8",
