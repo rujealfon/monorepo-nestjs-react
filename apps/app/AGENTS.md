@@ -87,6 +87,10 @@ The shadcn theme lives in `src/app/styles.css`: colour tokens as CSS variables i
 
 Formatting is Oxfmt, configured in `.oxfmtrc.json`; `pnpm --filter app format` runs it and then `oxlint --fix`, and `pnpm --filter app format:check` verifies formatting.
 
+## React Compiler
+
+`viteReact({ compiler: true })` in `vite.config.ts` memoizes components and hooks at build time through `oxc-transform-react`, so don't add `useMemo`, `useCallback` or `memo` by default. The integration is experimental. `@vitejs/plugin-react` accepts only a narrow `oxc-transform-react` peer range, so check that range before bumping either package. The Vitest config doesn't load the plugin, so unit tests run uncompiled code.
+
 ## React Doctor
 
 `pnpm --filter app react-doctor` (or `pnpm react-doctor` from the root) scans this app with React Doctor. Configuration lives in `doctor.config.json`; `src/app/routeTree.gen.ts`, `src/shared/api/api-schema.gen.ts` and `src/shared/api/zod-schemas/zod.gen.ts` are ignored there because they are generated.

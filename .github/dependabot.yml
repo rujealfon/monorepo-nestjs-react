@@ -33,6 +33,10 @@ updates:
       # workflow runs Node >= 26.13.
       - dependency-name: semantic-release
         versions: ['>=26.0.0']
+      # @vitejs/plugin-react 6.3.1 accepts oxc-transform-react <0.157.0 only.
+      # Re-evaluate when a plugin update widens that peer range.
+      - dependency-name: oxc-transform-react
+        versions: ['>=0.157.0']
 
   - package-ecosystem: github-actions
     directory: /

@@ -21,7 +21,7 @@ const config = defineConfig({
     devtools(),
     tailwindcss(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),
-    viteReact(),
+    viteReact({ compiler: true }),
   ],
 })
 
