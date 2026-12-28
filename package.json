@@ -40,6 +40,6 @@
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "semantic-release": "^25.0.9",
-    "turbo": "^2.11.14"
+    "turbo": "^2.11.17"
   }
 }
